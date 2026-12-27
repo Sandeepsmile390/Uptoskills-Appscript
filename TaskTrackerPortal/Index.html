@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Intern Task Tracker Portal</title>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #07080d;
+      --card-bg: rgba(20, 22, 37, 0.5);
+      --card-border: rgba(255, 255, 255, 0.06);
+      --accent-color: #8b5cf6; /* Purple */
+      --accent-gradient: linear-gradient(135deg, #8b5cf6 0%, #3b82f6 100%);
+      --text-main: #ffffff;
+      --text-muted: #94a3b8;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --info: #3b82f6;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      min-height: 100vh;
+      overflow-x: hidden;
+      display: flex;
+    }
+
+    /* Scrollbars */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(255, 255, 255, 0.01);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    /* Glowing blobs */
+    .glowing-blob {
+      position: fixed;
+      width: 400px;
+      height: 400px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(139, 92, 246, 0.15) 0%, rgba(59, 130, 246, 0.05) 50%, rgba(0,0,0,0) 70%);
+      filter: blur(40px);
+      z-index: -1;
+      pointer-events: none;
+    }
+    .blob-top-left {
+      top: -100px;
+      left: -100px;
+    }
+    .blob-bottom-right {
+      bottom: -100px;
+      right: -100px;
+    }
+
+    /* Split Layout */
+    .sidebar {
+      width: 320px;
+      border-right: 1px solid var(--card-border);
+      background: rgba(10, 11, 20, 0.7);
+      backdrop-filter: blur(20px);
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      position: sticky;
+      top: 0;
+    }
+
+    .main-content {
+      flex: 1;
+      padding: 30px;
+      overflow-y: auto;
+      height: 100vh;
+      position: relative;
+    }
+
+    /* Sidebar Header & Filters */
+    .sidebar-header {
+      padding: 24px;
+      border-bottom: 1px solid var(--card-border);
+    }
+    .sidebar-header h1 {
+      font-family: 'Outfit', sans-serif;
+      font-size: 20px;
+      font-weight: 600;
+      background: var(--accent-gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      letter-spacing: -0.5px;
+    }
+
+    .btn-refresh {
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-size: 14px;
+      color: var(--text-muted);
+      transition: all 0.3s ease;
+      outline: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+    }
+    .btn-refresh:hover {
+      color: white;
+      background: rgba(255,255,255,0.05);
+      transform: rotate(180deg);
+    }
+    .btn-refresh.spinning {
+      animation: spin 0.8s linear infinite;
+    }
+
+    .search-wrapper {
+      position: relative;
+      margin-top: 15px;
+    }
+    .search-input {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--card-border);
+      padding: 12px 16px;
+      border-radius: 12px;
+      color: white;
+      font-size: 14px;
+      outline: none;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .search-input:focus {
+      border-color: var(--accent-color);
+      box-shadow: 0 0 15px rgba(139, 92, 246, 0.15);
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .filter-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 12px;
+    }
+    .filter-pill {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--card-border);
+      padding: 5px 10px;
+      border-radius: 20px;
+      font-size: 11px;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .filter-pill.active, .filter-pill:hover {
+      background: var(--accent-color);
+      color: white;
+      border-color: var(--accent-color);
+    }
+
+    /* Roster list */
+    .roster-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 15px 24px;
+    }
+    .roster-item {
+      padding: 14px 16px;
+      background: rgba(255, 255, 255, 0.01);
+      border: 1px solid transparent;
+      border-radius: 12px;
+      margin-bottom: 8px;
+      cursor: pointer;
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .roster-item:hover {
+      background: rgba(255, 255, 255, 0.03);
+      border-color: var(--card-border);
+      transform: translateX(4px);
+    }
+    .roster-item.active {
+      background: linear-gradient(90deg, rgba(139, 92, 246, 0.15) 0%, rgba(59, 130, 246, 0.05) 100%);
+      border-color: rgba(139, 92, 246, 0.3);
+      box-shadow: 0 4px 20px rgba(0,0,0,0.25);
+    }
+    .roster-item-name {
+      font-weight: 500;
+      font-size: 14px;
+      color: white;
+      margin-bottom: 4px;
+    }
+    .roster-item-team {
+      font-size: 11px;
+      color: var(--text-muted);
+      display: inline-block;
+      padding: 2px 6px;
+      background: rgba(255, 255, 255, 0.04);
+      border-radius: 4px;
+    }
+
+    /* Dashboard Header */
+    .dashboard-header {
+      margin-bottom: 35px;
+      border-bottom: 1px solid var(--card-border);
+      padding-bottom: 25px;
+    }
+    .dashboard-header h2 {
+      font-family: 'Outfit', sans-serif;
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      margin-bottom: 6px;
+    }
+    .dashboard-header p {
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+
+    /* Total submissions and sync badge */
+    .total-submissions-badge {
+      background: linear-gradient(135deg, rgba(59, 130, 246, 0.1) 0%, rgba(139, 92, 246, 0.1) 100%);
+      border: 1px solid rgba(139, 92, 246, 0.2);
+      padding: 10px 18px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      color: white;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+      display: flex;
+      align-items: center;
+    }
+    .total-submissions-badge span {
+      color: var(--accent-color);
+      font-size: 17px;
+      font-weight: 700;
+      margin-left: 6px;
+    }
+    .btn-sync {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--card-border);
+      padding: 10px 18px;
+      border-radius: 12px;
+      color: white;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .btn-sync:hover {
+      background: var(--accent-color);
+      border-color: var(--accent-color);
+      box-shadow: 0 0 15px rgba(139, 92, 246, 0.3);
+    }
+    .btn-sync:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    /* Task History Timeline */
+    .timeline-container {
+      margin-top: 10px;
+    }
+    .timeline-title {
+      font-family: 'Outfit', sans-serif;
+      font-size: 18px;
+      font-weight: 600;
+      margin-bottom: 20px;
+    }
+
+    .timeline {
+      position: relative;
+      padding-left: 24px;
+    }
+    .timeline::before {
+      content: '';
+      position: absolute;
+      left: 7px;
+      top: 10px;
+      bottom: 10px;
+      width: 2px;
+      background: var(--card-border);
+    }
+
+    .timeline-item {
+      position: relative;
+      margin-bottom: 25px;
+      opacity: 0;
+      transform: translateY(15px);
+      animation: fadeInUp 0.4s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+    }
+    .timeline-dot {
+      position: absolute;
+      left: -22px;
+      top: 6px;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--info);
+      box-shadow: 0 0 10px var(--info);
+      border: 2px solid var(--bg-dark);
+      transition: all 0.3s ease;
+    }
+    .dot-completed { background: var(--success); box-shadow: 0 0 10px var(--success); }
+    .dot-inprogress { background: var(--warning); box-shadow: 0 0 10px var(--warning); }
+    .dot-hold { background: var(--danger); box-shadow: 0 0 10px var(--danger); }
+
+    .timeline-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 20px;
+      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .timeline-card:hover {
+      border-color: rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.02);
+      transform: translateY(-2px);
+    }
+
+    .timeline-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 12px;
+    }
+    .timeline-card-date {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+    
+    .status-pill {
+      font-size: 10px;
+      font-weight: 600;
+      padding: 2px 6px;
+      border-radius: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      display: inline-block;
+    }
+    .pill-completed { background: rgba(16, 185, 129, 0.1); color: var(--success); border: 1px solid rgba(16, 185, 129, 0.2); }
+    .pill-inprogress { background: rgba(245, 158, 11, 0.1); color: var(--warning); border: 1px solid rgba(245, 158, 11, 0.2); }
+    .pill-hold { background: rgba(239, 68, 68, 0.1); color: var(--danger); border: 1px solid rgba(239, 68, 68, 0.2); }
+
+    .task-desc {
+      font-size: 14px;
+      line-height: 1.6;
+      color: rgba(255, 255, 255, 0.95);
+      margin-bottom: 15px;
+    }
+
+    /* Single Row Dates & Status Grid */
+    .task-dates-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 12px;
+      background: rgba(255, 255, 255, 0.015);
+      padding: 12px 16px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.03);
+    }
+    .date-item {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+    .date-item strong {
+      display: block;
+      color: white;
+      font-size: 12px;
+      font-weight: 500;
+      margin-top: 2px;
+    }
+
+    /* Empty states */
+    .empty-state {
+      text-align: center;
+      padding: 60px 40px;
+      background: var(--card-bg);
+      border: 1px dashed var(--card-border);
+      border-radius: 20px;
+      margin-top: 20px;
+    }
+    .empty-state h3 {
+      font-family: 'Outfit', sans-serif;
+      font-size: 18px;
+      margin-bottom: 8px;
+    }
+    .empty-state p {
+      color: var(--text-muted);
+      font-size: 13px;
+      max-width: 320px;
+      margin: 0 auto;
+    }
+
+    /* Animations */
+    @keyframes fadeInUp {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .loader {
+      width: 40px;
+      height: 40px;
+      border: 3px solid rgba(139, 92, 246, 0.1);
+      border-radius: 50%;
+      border-top-color: var(--accent-color);
+      animation: spin 0.8s linear infinite;
+      margin: 50px auto;
+    }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    .sync-row-indicator {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 4px;
+      font-weight: 500;
+      transition: all 0.3s ease;
+      min-height: 15px;
+    }
+  </style>
+</head>
+<body>
+  <div class="glowing-blob blob-top-left"></div>
+  <div class="glowing-blob blob-bottom-right"></div>
+
+  <!-- Left Sidebar Roster -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div style="display: flex; justify-content: space-between; align-items: center;">
+        <h1>Intern Roster</h1>
+        <button onclick="refreshActiveRoster()" class="btn-refresh" id="btn-refresh-roster" title="Sync active roster">🔄</button>
+      </div>
+      <div class="search-wrapper">
+        <input type="text" id="roster-search" class="search-input" placeholder="Search interns..." oninput="filterRoster()">
+      </div>
+      <div class="filter-pills" id="team-filters">
+        <span class="filter-pill active" onclick="setTeamFilter('All')">All Teams</span>
+      </div>
+    </div>
+    <div class="roster-list" id="roster-container">
+      <div class="loader" id="roster-loader"></div>
+    </div>
+  </aside>
+
+  <!-- Right Dashboard Content -->
+  <main class="main-content">
+    <div id="dashboard-view" style="display: none;">
+      <div class="dashboard-header">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; width: 100%;">
+          <div>
+            <h2 id="selected-intern-name">Intern Name</h2>
+            <p id="selected-intern-team">Assigned Team: N.A.</p>
+          </div>
+          <div style="display: flex; gap: 10px; align-items: center;">
+            <div class="total-submissions-badge">
+              Total Submissions: <span id="stats-total">0</span>
+            </div>
+            <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 2px;">
+              <button onclick="refreshCurrentTasks()" class="btn-sync" id="btn-sync-tasks">
+                <span class="sync-icon" id="sync-icon-symbol">🔄</span> Sync Data
+              </button>
+              <div id="sync-row-indicator" class="sync-row-indicator"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Timeline of submissions -->
+      <div class="timeline-container">
+        <div class="timeline-title">Chronological Daily Logs</div>
+        <div class="loader" id="timeline-loader" style="display: none;"></div>
+        <div class="timeline" id="timeline-container"></div>
+      </div>
+    </div>
+
+    <!-- Default Empty State -->
+    <div class="empty-state" id="global-empty-state" style="margin-top: 15vh;">
+      <h3>No Intern Selected</h3>
+      <p>Select an active intern from the sidebar roster on the left to view their daily submissions and status metrics.</p>
+    </div>
+  </main>
+
+  <script>
+    // Roster arrays
+    let activeRoster = [];
+    let activeTeamFilter = 'All';
+    let selectedIntern = null;
+
+    // Load active interns roster
+    window.onload = function() {
+      if (typeof google === 'undefined' || !google.script || !google.script.run) {
+        console.warn("Running in local browser fallback (Apps Script not detected). Loading demo roster.");
+        loadDemoRoster();
+        return;
+      }
+
+      google.script.run
+        .withSuccessHandler(onRosterLoaded)
+        .withFailureHandler(onRosterFailed)
+        .getActiveInterns();
+    };
+
+    function onRosterLoaded(response) {
+      document.getElementById('roster-loader').style.display = 'none';
+      document.getElementById('btn-refresh-roster').classList.remove('spinning');
+      if (response.success) {
+        activeRoster = response.data;
+        renderRosterFilters();
+        renderRosterList();
+      } else {
+        showGlobalError("Roster Sync Failed", response.message);
+      }
+    }
+
+    function onRosterFailed(err) {
+      document.getElementById('roster-loader').style.display = 'none';
+      document.getElementById('btn-refresh-roster').classList.remove('spinning');
+      showGlobalError("Roster Connection Error", err.toString());
+    }
+
+    // Refresh Roster from Spreadsheet (Bypassing cache)
+    function refreshActiveRoster() {
+      document.getElementById('btn-refresh-roster').classList.add('spinning');
+      document.getElementById('roster-container').innerHTML = '<div class="loader"></div>';
+      
+      if (typeof google === 'undefined' || !google.script || !google.script.run) {
+        setTimeout(() => {
+          loadDemoRoster();
+          document.getElementById('btn-refresh-roster').classList.remove('spinning');
+        }, 600);
+        return;
+      }
+
+      google.script.run
+        .withSuccessHandler(onRosterLoaded)
+        .withFailureHandler(onRosterFailed)
+        .refreshActiveInterns();
+    }
+
+    // Dynamic Team Filters Discovery
+    function renderRosterFilters() {
+      const container = document.getElementById('team-filters');
+      const teams = new Set();
+      activeRoster.forEach(intern => {
+        if (intern.team && intern.team !== 'N.A.' && intern.team !== '') {
+          teams.add(intern.team);
+        }
+      });
+
+      // Clear existing dynamic pills
+      container.innerHTML = '<span class="filter-pill active" id="pill-all" onclick="setTeamFilter(\'All\')">All Teams</span>';
+
+      teams.forEach(team => {
+        const span = document.createElement('span');
+        span.className = 'filter-pill';
+        span.id = 'pill-' + team.replace(/\s+/g, '-');
+        span.innerText = team;
+        span.onclick = function() {
+          setTeamFilter(team);
+        };
+        container.appendChild(span);
+      });
+    }
+
+    function setTeamFilter(team) {
+      activeTeamFilter = team;
+      document.querySelectorAll('.filter-pill').forEach(el => el.classList.remove('active'));
+      
+      const id = team === 'All' ? 'pill-all' : 'pill-' + team.replace(/\s+/g, '-');
+      const pill = document.getElementById(id);
+      if (pill) pill.classList.add('active');
+      
+      renderRosterList();
+    }
+
+    // Roster Renderer
+    function renderRosterList() {
+      const container = document.getElementById('roster-container');
+      const query = document.getElementById('roster-search').value.toLowerCase().trim();
+      
+      container.innerHTML = '';
+      
+      const filtered = activeRoster.filter(intern => {
+        const matchesQuery = intern.name.toLowerCase().includes(query);
+        const matchesTeam = activeTeamFilter === 'All' || intern.team === activeTeamFilter;
+        return matchesQuery && matchesTeam;
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = '<div style="text-align:center; padding:20px; font-size:12px; color:var(--text-muted);">No interns match filters.</div>';
+        return;
+      }
+
+      filtered.forEach(intern => {
+        const div = document.createElement('div');
+        div.className = 'roster-item' + (selectedIntern && selectedIntern.name === intern.name ? ' active' : '');
+        div.onclick = function() {
+          selectIntern(intern, div);
+        };
+        
+        div.innerHTML = 
+          '<div class="roster-item-name">' + intern.name + '</div>' +
+          '<div class="roster-item-team">' + intern.team + '</div>';
+          
+        container.appendChild(div);
+      });
+    }
+
+    function filterRoster() {
+      renderRosterList();
+    }
+
+    // Intern Selection Flow
+    function selectIntern(intern, element) {
+      selectedIntern = intern;
+      
+      // Update sidebar active highlights
+      document.querySelectorAll('.roster-item').forEach(el => el.classList.remove('active'));
+      if (element) element.classList.add('active');
+
+      // Adjust views
+      document.getElementById('global-empty-state').style.display = 'none';
+      document.getElementById('dashboard-view').style.display = 'block';
+
+      // Set headers
+      document.getElementById('selected-intern-name').innerText = intern.name;
+      document.getElementById('selected-intern-team').innerText = 'Assigned Team: ' + intern.team;
+
+      // Clear timeline and show loader
+      const container = document.getElementById('timeline-container');
+      container.innerHTML = '';
+      document.getElementById('timeline-loader').style.display = 'block';
+      document.getElementById('sync-row-indicator').innerText = 'Syncing fresh data...';
+
+      // Load tasks
+      if (typeof google === 'undefined' || !google.script || !google.script.run) {
+        setTimeout(() => loadDemoTasks(intern.name), 400);
+        return;
+      }
+
+      google.script.run
+        .withSuccessHandler(onTasksLoaded)
+        .withFailureHandler(onTasksFailed)
+        .getInternTasks(intern.name);
+    }
+
+    // Refresh Current Intern's Tasks (Bypassing cache)
+    function refreshCurrentTasks() {
+      if (!selectedIntern) return;
+
+      const syncBtn = document.getElementById('btn-sync-tasks');
+      const syncIcon = document.getElementById('sync-icon-symbol');
+      
+      syncBtn.disabled = true;
+      syncIcon.classList.add('spinning');
+      document.getElementById('sync-row-indicator').innerText = 'Syncing fresh data...';
+
+      const container = document.getElementById('timeline-container');
+      container.innerHTML = '';
+      document.getElementById('timeline-loader').style.display = 'block';
+
+      if (typeof google === 'undefined' || !google.script || !google.script.run) {
+        setTimeout(() => {
+          loadDemoTasks(selectedIntern.name);
+          syncBtn.disabled = false;
+          syncIcon.classList.remove('spinning');
+        }, 600);
+        return;
+      }
+
+      google.script.run
+        .withSuccessHandler(response => {
+          syncBtn.disabled = false;
+          syncIcon.classList.remove('spinning');
+          onTasksLoaded(response);
+        })
+        .withFailureHandler(error => {
+          syncBtn.disabled = false;
+          syncIcon.classList.remove('spinning');
+          onTasksFailed(error);
+        })
+        .refreshInternTasks(selectedIntern.name);
+    }
+
+    function onTasksLoaded(response) {
+      document.getElementById('timeline-loader').style.display = 'none';
+      if (response.success) {
+        var rowNum = response.lastRow || 0;
+        var mode = response.cached ? ' (Cached)' : ' (Live)';
+        document.getElementById('sync-row-indicator').innerText = 'Synced through Row ' + rowNum + mode;
+        renderTasks(response.data);
+      } else {
+        document.getElementById('sync-row-indicator').innerText = 'Sync failed';
+        showTimelineError(response.message);
+      }
+    }
+
+    function onTasksFailed(err) {
+      document.getElementById('timeline-loader').style.display = 'none';
+      document.getElementById('sync-row-indicator').innerText = 'Sync failed';
+      showTimelineError(err.toString());
+    }
+
+    // Renders Chronological timeline of tasks
+    function renderTasks(tasks) {
+      const container = document.getElementById('timeline-container');
+      container.innerHTML = '';
+
+      // Update total submissions count in header
+      document.getElementById('stats-total').innerText = tasks.length;
+
+      if (tasks.length === 0) {
+        container.innerHTML = 
+          '<div class="empty-state">' +
+            '<h3>No Submissions Found</h3>' +
+            '<p>This intern has not submitted any daily task response logs inside the responses sheet.</p>' +
+          '</div>';
+        return;
+      }
+
+      // Build timeline items
+      tasks.forEach((task, idx) => {
+        const item = document.createElement('div');
+        item.className = 'timeline-item';
+        item.style.animationDelay = (idx * 0.05) + 's';
+
+        // Check Status configuration
+        const status = task.taskStatus ? task.taskStatus.toLowerCase().trim() : '';
+        let dotClass = '';
+        let pillClass = '';
+        let displayStatus = task.taskStatus || 'In Progress';
+
+        if (status.indexOf('complete') !== -1) {
+          dotClass = 'dot-completed';
+          pillClass = 'pill-completed';
+        } else if (status.indexOf('hold') !== -1 || status.indexOf('block') !== -1) {
+          dotClass = 'dot-hold';
+          pillClass = 'pill-hold';
+        } else {
+          dotClass = 'dot-inprogress';
+          pillClass = 'pill-inprogress';
+        }
+
+        item.innerHTML = 
+          '<div class="timeline-dot ' + dotClass + '"></div>' +
+          '<div class="timeline-card">' +
+            '<div class="timeline-card-header">' +
+              '<div class="timeline-card-date">Response Date: ' + (task.date || task.timestamp) + '</div>' +
+            '</div>' +
+            '<div class="task-desc">' + task.taskDescription + '</div>' +
+            '<div class="task-dates-grid">' +
+              '<div class="date-item">Assigned Date: <strong>' + (task.assignedDate || 'N/A') + '</strong></div>' +
+              '<div class="date-item">Deadline: <strong>' + (task.deadline || 'N/A') + '</strong></div>' +
+              '<div class="date-item">Task Status: <strong style="display:block; margin-top:4px;"><span class="status-pill ' + pillClass + '">' + displayStatus + '</span></strong></div>' +
+              '<div class="date-item">Submitted Team: <strong>' + (task.teamName || 'N/A') + '</strong></div>' +
+              '<div class="date-item">Submitted At: <strong>' + task.timestamp + '</strong></div>' +
+            '</div>' +
+          '</div>';
+
+        container.appendChild(item);
+      });
+    }
+
+    function showTimelineError(msg) {
+      const container = document.getElementById('timeline-container');
+      container.innerHTML = 
+        '<div style="text-align:center; padding:40px; color:var(--danger); font-size:14px;">' +
+          '<strong>Error Loading Task Details:</strong> ' + msg +
+        '</div>';
+    }
+
+    function showGlobalError(title, msg) {
+      document.getElementById('roster-loader').style.display = 'none';
+      document.getElementById('roster-container').innerHTML = 
+        '<div style="color:var(--danger); font-size:12px; padding:20px; text-align:center;">' +
+          '<strong>' + title + '</strong><br>' + msg +
+        '</div>';
+    }
+
+    // ==========================================
+    // LOCAL BROWSER OFFLINE DEMO FALLBACKS
+    // ==========================================
+    function loadDemoRoster() {
+      activeRoster = [
+        { name: "Soham Ghatole", team: "Company" },
+        { name: "Deepak S R", team: "Company" },
+        { name: "Pandya Krisha viral", team: "Admin" },
+        { name: "Akshay. A", team: "Admin" },
+        { name: "Shivam kumar", team: "Company" },
+        { name: "Aadarsh", team: "Company" },
+        { name: "Priya Sharma", team: "Admin" }
+      ];
+      document.getElementById('roster-loader').style.display = 'none';
+      renderRosterFilters();
+      renderRosterList();
+    }
+
+    function loadDemoTasks(name) {
+      document.getElementById('timeline-loader').style.display = 'none';
+      document.getElementById('sync-row-indicator').innerText = 'Synced through Row 840 (Offline Demo)';
+      const demoData = [
+        {
+          timestamp: "20/08/2026 20:09:22",
+          date: "20/08/2026",
+          internCode: "INT-2026-044",
+          taskStatus: "Completed",
+          taskDescription: "Fix merge conflicts on staging branch and deploy code updates.",
+          assignedDate: "18/08/2026",
+          deadline: "20/08/2026",
+          teamName: "Tech Team"
+        },
+        {
+          timestamp: "19/08/2026 19:30:15",
+          date: "19/08/2026",
+          internCode: "INT-2026-044",
+          taskStatus: "In Progress",
+          taskDescription: "Investigating performance bottleneck in database transaction logs.",
+          assignedDate: "18/08/2026",
+          deadline: "22/08/2026",
+          teamName: "Tech Team"
+        },
+        {
+          timestamp: "15/08/2026 18:45:00",
+          date: "15/08/2026",
+          internCode: "INT-2026-044",
+          taskStatus: "On Hold",
+          taskDescription: "OAuth login integration blocked pending client configuration keys.",
+          assignedDate: "12/08/2026",
+          deadline: "18/08/2026",
+          teamName: "Marketing"
+        }
+      ];
+      renderTasks(demoData);
+    }
+  </script>
+</body>
+</html>

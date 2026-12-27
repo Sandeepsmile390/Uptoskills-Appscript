@@ -1,0 +1,1704 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <script>
+    // Global Error Interceptor for visual debugging
+    window.onerror = function(message, source, lineno, colno, error) {
+      const errorDiv = document.createElement('div');
+      errorDiv.style.position = 'fixed';
+      errorDiv.style.top = '0';
+      errorDiv.style.left = '0';
+      errorDiv.style.width = '100%';
+      errorDiv.style.backgroundColor = '#f43f5e';
+      errorDiv.style.color = 'white';
+      errorDiv.style.padding = '20px';
+      errorDiv.style.zIndex = '999999';
+      errorDiv.style.fontFamily = 'monospace';
+      errorDiv.style.fontSize = '13px';
+      errorDiv.style.boxShadow = '0 6px 12px rgba(0,0,0,0.6)';
+      errorDiv.style.whiteSpace = 'pre-wrap';
+      errorDiv.style.lineHeight = '1.5';
+      errorDiv.innerHTML = '<strong>❌ Front-End JavaScript Error:</strong><br>' + message + 
+                           '<br><br><strong>Source:</strong> ' + source + 
+                           '<br><strong>Line:</strong> ' + lineno + ' | <strong>Column:</strong> ' + colno +
+                           '<br><br><strong>Stack Trace:</strong><br>' + (error ? error.stack : 'N/A');
+      document.body.appendChild(errorDiv);
+      return false;
+    };
+  </script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Uptoskills Intern Message Dispatcher</title>
+  <!-- Google Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+      --bg-gradient: radial-gradient(circle at 50% 50%, #1e1b4b, #0f0c29, #050515);
+      --card-bg: rgba(17, 24, 39, 0.7);
+      --card-border: rgba(255, 255, 255, 0.08);
+      --primary: #c084fc;
+      --primary-hover: #a855f7;
+      --primary-glow: rgba(192, 132, 252, 0.25);
+      --accent: #818cf8;
+      --text-main: #f3f4f6;
+      --text-muted: #9ca3af;
+      --success: #10b981;
+      --error: #f43f5e;
+      --font-body: 'Outfit', sans-serif;
+      --font-header: 'Space Grotesk', sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-body);
+      background: var(--bg-gradient);
+      min-height: 100vh;
+      color: var(--text-main);
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    .blob {
+      position: absolute;
+      width: 400px;
+      height: 400px;
+      border-radius: 50%;
+      filter: blur(140px);
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0.6;
+    }
+    .blob-1 { top: -10%; left: 10%; background: rgba(168, 85, 247, 0.25); }
+    .blob-2 { bottom: 10%; right: 10%; background: rgba(59, 130, 246, 0.2); }
+    .blob-3 { top: 50%; left: 50%; transform: translate(-50%, -50%); background: rgba(236, 72, 153, 0.15); }
+
+    .app-container {
+      width: 100%;
+      max-width: 1200px;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    header {
+      background: var(--card-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--card-border);
+      border-radius: 20px;
+      padding: 20px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+    }
+
+    .header-title-section h1 {
+      font-family: var(--font-header);
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      background: linear-gradient(to right, #f3f4f6, #c084fc, #818cf8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .header-title-section p {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .leader-panel {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: rgba(255, 255, 255, 0.04);
+      padding: 8px 16px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+    .leader-info {
+      font-size: 13px;
+    }
+    .leader-info span {
+      display: block;
+      font-size: 11px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+    }
+    .leader-info strong {
+      color: #c084fc;
+    }
+
+    .leader-edit-btn {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      padding: 6px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s;
+    }
+    .leader-edit-btn:hover {
+      color: white;
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .leader-edit-form {
+      display: none;
+      align-items: center;
+      gap: 8px;
+    }
+    .leader-edit-form.active {
+      display: flex;
+    }
+    .leader-input {
+      background: rgba(11, 15, 25, 0.8);
+      border: 1px solid rgba(192, 132, 252, 0.4);
+      color: white;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 13px;
+      font-family: inherit;
+      outline: none;
+    }
+
+    .btn-save-leader {
+      background: #c084fc;
+      border: none;
+      color: #0b0f19;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .btn-save-leader:hover {
+      background: #a855f7;
+    }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1.1fr 1fr;
+      gap: 20px;
+    }
+    @media (max-width: 900px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel-card {
+      background: var(--card-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--card-border);
+      border-radius: 24px;
+      padding: 24px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .panel-title {
+      font-family: var(--font-header);
+      font-size: 18px;
+      font-weight: 700;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      padding-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      position: relative;
+    }
+    .form-group label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .filter-pills {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 4px;
+      flex-wrap: wrap;
+    }
+    .filter-pill {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      color: var(--text-muted);
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      outline: none;
+    }
+    .filter-pill:hover {
+      background: rgba(255, 255, 255, 0.08);
+      color: white;
+    }
+    .filter-pill.active {
+      background: rgba(192, 132, 252, 0.15);
+      border-color: rgba(192, 132, 252, 0.3);
+      color: var(--primary);
+    }
+
+    .search-container {
+      position: relative;
+    }
+    .search-input {
+      width: 100%;
+      background: rgba(11, 15, 25, 0.6);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
+      padding: 12px 16px 12px 40px;
+      color: white;
+      font-size: 14px;
+      font-family: inherit;
+      outline: none;
+      transition: all 0.3s;
+    }
+    .search-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-glow);
+    }
+    .search-icon {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .search-results {
+      position: absolute;
+      top: calc(100% + 4px);
+      left: 0;
+      right: 0;
+      background: #111827;
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      max-height: 220px;
+      overflow-y: auto;
+      z-index: 10;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+      display: none;
+    }
+    .search-results.active {
+      display: block;
+    }
+    .search-item {
+      padding: 10px 16px;
+      cursor: pointer;
+      transition: all 0.2s;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+      font-size: 13px;
+    }
+    .search-item:last-child {
+      border-bottom: none;
+    }
+    .search-item:hover {
+      background: rgba(192, 132, 252, 0.1);
+      color: var(--primary);
+    }
+    .search-item-meta {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .intern-badge {
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      border-radius: 16px;
+      padding: 16px;
+      display: none;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      animation: fadeIn 0.3s forwards ease;
+    }
+    .intern-badge.active {
+      display: grid;
+    }
+    .badge-field {
+      font-size: 12px;
+    }
+    .badge-field span {
+      display: block;
+      color: var(--text-muted);
+      font-size: 10px;
+      text-transform: uppercase;
+      margin-bottom: 2px;
+    }
+    .badge-field strong {
+      color: #f3f4f6;
+      word-break: break-all;
+    }
+
+    .tabs-container {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      background: rgba(11, 15, 25, 0.4);
+      padding: 4px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+    .tab-btn {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      padding: 10px 6px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-align: center;
+    }
+    .tab-btn:hover {
+      color: white;
+    }
+    .tab-btn.active {
+      background: var(--primary);
+      color: #0b0f19;
+    }
+
+    .config-section {
+      display: none;
+      flex-direction: column;
+      gap: 16px;
+      animation: fadeIn 0.3s forwards ease;
+    }
+    .config-section.active {
+      display: flex;
+    }
+
+    .input-field, .textarea-field {
+      width: 100%;
+      background: rgba(11, 15, 25, 0.6);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 10px;
+      padding: 10px 14px;
+      color: white;
+      font-size: 13px;
+      font-family: inherit;
+      outline: none;
+      transition: all 0.3s;
+    }
+    .input-field:focus, .textarea-field:focus {
+      border-color: var(--primary);
+    }
+    .textarea-field {
+      resize: vertical;
+      min-height: 80px;
+    }
+
+    .preview-container {
+      background: #090d16;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      border-radius: 16px;
+      padding: 16px;
+      flex-grow: 1;
+      max-height: 440px;
+      overflow-y: auto;
+      font-family: monospace;
+      font-size: 13px;
+      white-space: pre-wrap;
+      line-height: 1.5;
+      color: #e5e7eb;
+      position: relative;
+    }
+    .preview-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .preview-title {
+      font-size: 11px;
+      color: var(--primary);
+      text-transform: uppercase;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+    }
+
+    .btn-group-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 8px;
+    }
+    @media (max-width: 480px) {
+      .btn-group-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .btn-action {
+      background: linear-gradient(90deg, #c084fc, #818cf8);
+      border: none;
+      color: #0b0f19;
+      padding: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      border-radius: 12px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.3s;
+      box-shadow: 0 4px 15px rgba(192, 132, 252, 0.2);
+    }
+    .btn-action:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(192, 132, 252, 0.4);
+    }
+    .btn-action:active:not(:disabled) {
+      transform: translateY(0);
+    }
+    .btn-action:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+    .btn-secondary-action {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      color: white;
+    }
+    .btn-secondary-action:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.1);
+      border-color: rgba(255, 255, 255, 0.15);
+      transform: translateY(-2px);
+      box-shadow: none;
+    }
+
+    .copy-toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      background: #10b981;
+      color: #0b0f19;
+      padding: 10px 20px;
+      border-radius: 30px;
+      font-size: 13px;
+      font-weight: 600;
+      z-index: 100;
+      opacity: 0;
+      transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .copy-toast.active {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+
+    .loader-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(11, 15, 25, 0.85);
+      z-index: 1000;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s;
+    }
+    .loader-overlay.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .spinner {
+      width: 48px;
+      height: 48px;
+      border: 4px solid rgba(192, 132, 252, 0.15);
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      animation: spin 1s infinite linear;
+    }
+    .loader-text {
+      font-size: 14px;
+      color: var(--text-muted);
+      letter-spacing: 0.5px;
+      text-align: center;
+      max-width: 80%;
+      line-height: 1.5;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="blob blob-1"></div>
+  <div class="blob blob-2"></div>
+  <div class="blob blob-3"></div>
+
+  <div class="app-container">
+    
+    <!-- HEADER -->
+    <header>
+      <div class="header-title-section">
+        <h1>Uptoskills Intern Message Dispatcher</h1>
+        <p>Send completion, warning, termination, and onboarding messages via WhatsApp</p>
+      </div>
+      
+      <div class="leader-panel">
+        <div class="leader-info" id="leader-display-panel">
+          <span>Senior Team Leader</span>
+          <strong id="leader-name-text">Loading...</strong>
+        </div>
+        
+        <button class="leader-edit-btn" id="leader-edit-trigger" onclick="toggleLeaderEdit(true)">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+          </svg>
+        </button>
+
+        <div class="leader-edit-form" id="leader-edit-panel">
+          <input type="text" id="leader-input-val" class="leader-input" placeholder="Enter name...">
+          <button class="btn-save-leader" onclick="saveLeaderName()">Save</button>
+          <button class="leader-edit-btn" onclick="toggleLeaderEdit(false)">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- MAIN APP GRID -->
+    <div class="main-grid">
+      
+      <!-- LEFT CONFIGURATION COLUMN -->
+      <div class="panel-card">
+        <div class="panel-title">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
+          </svg>
+          Configuration Panel
+        </div>
+
+        <!-- TABS SELECTOR -->
+        <div class="tabs-container">
+          <button class="tab-btn active" id="tab-completion" onclick="switchTab('completion')">Completion</button>
+          <button class="tab-btn" id="tab-warning" onclick="switchTab('warning')">Warning</button>
+          <button class="tab-btn" id="tab-terminate" onclick="switchTab('terminate')">Terminate</button>
+          <button class="tab-btn" id="tab-joining" onclick="switchTab('joining')">Joining</button>
+        </div>
+
+        <!-- INTERN SELECTION -->
+        <div class="form-group" id="intern-selection-group">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <label for="intern-search" style="margin-bottom: 0;">Select Intern</label>
+              <span id="sync-status-pill" style="font-size: 10px; color: var(--text-muted); background: rgba(255,255,255,0.05); padding: 2px 8px; border-radius: 20px; font-weight: 600; border: 1px solid rgba(255,255,255,0.08); display: none;"></span>
+            </div>
+            <button onclick="fetchInternsList(true)" style="background: none; border: none; color: var(--primary); font-size: 11px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 4px; outline: none; padding: 4px;">
+              <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 1121.21 8H18.25" />
+              </svg>
+              Refresh/Sync List
+            </button>
+          </div>
+          
+          <div class="filter-pills">
+            <button class="filter-pill active" id="btn-filter-all" onclick="setListFilter('all')">All</button>
+            <button class="filter-pill" id="btn-filter-completing" onclick="setListFilter('completing')">Completing (1-2 Days)</button>
+            <button class="filter-pill" id="btn-filter-warning" onclick="setListFilter('warning')">Has Warnings/Logs</button>
+            <button class="filter-pill" id="btn-filter-best-rated" onclick="setListFilter('best-rated')">Best Rated (≥7.5)</button>
+            <button class="filter-pill" id="btn-filter-low-rated" onclick="setListFilter('low-rated')">Low Rated (<6.0)</button>
+          </div>
+
+          <div style="font-size: 10px; color: var(--text-muted); margin-bottom: 6px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; margin-top: 10px;">Filter by Assigned Team:</div>
+          <div class="filter-pills" id="team-filter-pills" style="margin-bottom: 12px; gap: 6px;">
+            <button class="filter-pill active" id="btn-filter-team-all" onclick="setTeamFilter('all')">All Teams</button>
+          </div>
+
+          <div class="search-container">
+            <svg class="search-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+            <input type="text" id="intern-search" class="search-input" placeholder="Type name or code to search..." onfocus="showSearchResults(true)" oninput="filterSearchResults()">
+            <div id="search-results-list" class="search-results"></div>
+          </div>
+        </div>
+
+        <!-- SELECTED INTERN METADATA BADGE -->
+        <div class="intern-badge" id="intern-badge-display">
+          <div class="badge-field">
+            <span>Name</span>
+            <strong id="badge-name">-</strong>
+          </div>
+          <div class="badge-field">
+            <span>Code</span>
+            <strong id="badge-code">-</strong>
+          </div>
+          <div class="badge-field">
+            <span>Domain</span>
+            <strong id="badge-domain">-</strong>
+          </div>
+          <div class="badge-field">
+            <span>Mobile No.</span>
+            <strong id="badge-mobile">-</strong>
+          </div>
+          <div class="badge-field">
+            <span>Start Date</span>
+            <strong id="badge-start">-</strong>
+          </div>
+          <div class="badge-field">
+            <span>End Date</span>
+            <strong id="badge-end">-</strong>
+          </div>
+          <div class="badge-field" style="grid-column: span 2;">
+            <span>Extension Date</span>
+            <strong id="badge-extension">-</strong>
+          </div>
+          <div class="badge-field" style="grid-column: span 2; border-top: 1px solid rgba(255, 255, 255, 0.05); padding-top: 8px; margin-top: 4px;">
+            <span>Assigned Team</span>
+            <strong id="badge-team">-</strong>
+          </div>
+          <div class="badge-field" style="grid-column: span 2; border-top: 1px solid rgba(255, 255, 255, 0.05); padding-top: 8px; margin-top: 4px;">
+            <span>Performance Rating</span>
+            <strong id="badge-rating">-</strong>
+          </div>
+          <div class="badge-field" style="grid-column: span 2; border-top: 1px solid rgba(255, 255, 255, 0.05); padding-top: 8px; margin-top: 4px;">
+            <span>Sent Messages Type Log</span>
+            <strong id="badge-logs" style="font-family: monospace; white-space: pre-wrap; display: block; max-height: 80px; overflow-y: auto; color: var(--primary);">-</strong>
+          </div>
+        </div>
+
+        <!-- CONFIG SECTIONS -->
+        <div class="config-section active" id="sec-completion">
+          <div class="form-group">
+            <label for="completion-form-link">Completion Form Link</label>
+            <input type="text" id="completion-form-link" class="input-field" placeholder="Paste Completion Form link..." oninput="updatePreview()">
+          </div>
+          <div class="form-group">
+            <label for="exit-form-link">Exit Form Link</label>
+            <input type="text" id="exit-form-link" class="input-field" placeholder="Paste Exit Form link..." oninput="updatePreview()">
+          </div>
+        </div>
+
+        <div class="config-section" id="sec-warning">
+          <p style="font-size: 13px; color: var(--text-muted);">This warning template will fetch the selected intern's Name and Domain automatically.</p>
+        </div>
+
+        <div class="config-section" id="sec-terminate">
+          <div class="form-group">
+            <label for="termination-reason">Termination Reason</label>
+            <textarea id="termination-reason" class="textarea-field" placeholder="Specify details/reasons for termination..." oninput="updatePreview()"></textarea>
+          </div>
+        </div>
+
+        <div class="config-section" id="sec-joining">
+          <div class="form-group">
+            <label for="join-name">Intern Full Name</label>
+            <input type="text" id="join-name" class="input-field" placeholder="Enter intern's name..." oninput="updatePreview()">
+          </div>
+          <div class="form-group">
+            <label for="join-phone">WhatsApp Mobile Number</label>
+            <input type="text" id="join-phone" class="input-field" placeholder="e.g. 919876543210 (with country code)" oninput="updatePreview()">
+          </div>
+          <div class="form-group">
+            <label for="joining-form-link">New Interns Form Link</label>
+            <input type="text" id="joining-form-link" class="input-field" placeholder="Paste New Interns Form link..." oninput="updatePreview()">
+          </div>
+        </div>
+
+        <!-- TEMPLATE CUSTOMIZER -->
+        <div class="form-group" style="margin-top: 10px; border-top: 1px solid rgba(255,255,255,0.06); padding-top: 15px;">
+          <label for="template-customizer">📝 Customize Message Template</label>
+          <textarea id="template-customizer" class="textarea-field" style="min-height: 120px; font-family: monospace; font-size: 12px; line-height: 1.4;" placeholder="Customize the active tab's template..." oninput="handleTemplateEdit()"></textarea>
+          <div style="display: flex; gap: 8px; margin-top: 8px;">
+            <button class="btn-action btn-secondary-action" style="flex: 1; padding: 6px 12px; font-size: 11px;" onclick="saveTemplateChanges()">
+              💾 Save Template
+            </button>
+            <button class="btn-action btn-secondary-action" style="flex: 1; padding: 6px 12px; font-size: 11px;" onclick="resetTemplateToDefault()">
+              🔄 Reset Default
+            </button>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- RIGHT LIVE PREVIEW & ACTIONS COLUMN -->
+      <div class="panel-card">
+        <div class="panel-title">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+          </svg>
+          Live Message Preview
+        </div>
+
+        <div class="preview-header">
+          <span class="preview-title" id="preview-msg-type">Internship Completion Message</span>
+        </div>
+        
+        <div class="preview-container" id="message-preview-box"></div>
+
+        <div style="display: flex; flex-direction: column; gap: 12px;">
+          <button class="btn-action" id="btn-send-formatted" onclick="dispatchMessage(true)">
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
+            </svg>
+            Send via WhatsApp (Formatted)
+          </button>
+          
+          <div class="btn-group-row">
+            <button class="btn-action btn-secondary-action" id="btn-send-plain" onclick="dispatchMessage(false)">
+              Send Unformatted Plain Text
+            </button>
+            
+            <button class="btn-action btn-secondary-action" id="btn-copy" onclick="copyMessageText()">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" />
+              </svg>
+              Copy to Clipboard
+            </button>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast" class="copy-toast">
+    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+    </svg>
+    <span id="toast-text">Message copied successfully!</span>
+  </div>
+
+  <!-- LOADER OVERLAY -->
+  <div id="loader" class="loader-overlay active">
+    <div class="spinner" id="loader-spinner"></div>
+    <div class="loader-text" id="loader-text-status">Loading intern details from Google Sheets...</div>
+    <div id="loader-error-container" style="display: none; text-align: center; max-width: 90%; margin-top: 10px;">
+      <button class="btn-action" onclick="fetchInternsList()" style="margin: 15px auto 0 auto; padding: 10px 20px;">
+        🔄 Try Again
+      </button>
+      <button class="btn-action btn-secondary-action" onclick="loadMockInterns()" style="margin: 10px auto 0 auto; padding: 10px 20px; display: block;">
+        🧪 Use Demo/Mock Data
+      </button>
+    </div>
+  </div>
+
+  <!-- CUSTOM ALERT MODAL -->
+  <div id="custom-alert-modal" class="loader-overlay" style="z-index: 10001; background: rgba(5, 5, 15, 0.85);">
+    <div class="panel-card" style="max-width: 400px; text-align: center; background: #0f172a; border: 1px solid rgba(255, 255, 255, 0.15); gap: 15px;">
+      <div id="custom-alert-title" style="font-family: var(--font-header); font-size: 18px; font-weight: 700; color: var(--primary);">
+        ⚠️ Attention
+      </div>
+      <p id="custom-alert-message" style="font-size: 13px; color: var(--text-main); line-height: 1.6;"></p>
+      <button class="btn-action" onclick="closeCustomAlert()" style="width: 100%; margin-top: 10px;">
+        Dismiss
+      </button>
+    </div>
+  </div>
+
+  <script>
+    // Safe LocalStorage wrapper to prevent sandbox SecurityError in sandboxed iframe environments
+    const SafeStorage = {
+      memoryStore: {},
+      getItem: function(key) {
+        try {
+          return window.localStorage.getItem(key);
+        } catch (e) {
+          console.warn("Storage blocked or unavailable, using memory cache.", e);
+          return this.memoryStore[key] || null;
+        }
+      },
+      setItem: function(key, value) {
+        try {
+          window.localStorage.setItem(key, value);
+        } catch (e) {
+          console.warn("Storage blocked or unavailable, using memory cache.", e);
+          this.memoryStore[key] = value;
+        }
+      },
+      removeItem: function(key) {
+        try {
+          window.localStorage.removeItem(key);
+        } catch (e) {
+          console.warn("Storage blocked or unavailable, using memory cache.", e);
+          delete this.memoryStore[key];
+        }
+      }
+    };
+
+    // Mock google.script.run for local browser testing/offline fallback
+    if (typeof google === 'undefined' || !google.script || !google.script.run) {
+      console.warn("Running in local browser (Google Apps Script environment not detected). Using mock backend services.");
+      
+      window.google = {
+        script: {
+          run: {
+            successHandler: null,
+            failureHandler: null,
+            withSuccessHandler: function(handler) {
+              this.successHandler = handler;
+              return this;
+            },
+            withFailureHandler: function(handler) {
+              this.failureHandler = handler;
+              return this;
+            },
+            getLeaderName: function() {
+              setTimeout(() => {
+                if (this.successHandler) {
+                  this.successHandler({ success: true, name: "Sandeep Kumar (Mock)" });
+                }
+              }, 500);
+            },
+            updateLeaderName: function(name) {
+              setTimeout(() => {
+                if (this.successHandler) {
+                  this.successHandler({ success: true, name: name });
+                }
+              }, 500);
+            },
+            getInterns: function() {
+              setTimeout(() => {
+                if (this.successHandler) {
+                  this.successHandler({
+                    success: true,
+                    data: [
+                      {
+                        name: "Aarav Sharma",
+                        internCode: "INT-2026-001",
+                        email: "aarav@example.com",
+                        mobile: "919876543210",
+                        domain: "Web Development",
+                        startDate: "01/08/2026",
+                        endDate: "31/08/2026",
+                        extensionDate: "N.A.",
+                        sentMessages: "05/08/2026 : Warning\n10/08/2026 : Warning"
+                      },
+                      {
+                        name: "Isha Patel",
+                        internCode: "INT-2026-002",
+                        email: "isha@example.com",
+                        mobile: "918765432109",
+                        domain: "Digital Marketing",
+                        startDate: "15/07/2026",
+                        endDate: "20/08/2026",
+                        extensionDate: "25/08/2026",
+                        sentMessages: ""
+                      },
+                      {
+                        name: "Rohan Verma",
+                        internCode: "INT-2026-003",
+                        email: "rohan@example.com",
+                        mobile: "917654321098",
+                        domain: "Data Science",
+                        startDate: "01/08/2026",
+                        endDate: "31/08/2026",
+                        extensionDate: "N.A.",
+                        sentMessages: "12/08/2026 : Completion"
+                      }
+                    ]
+                  });
+                }
+              }, 800);
+            },
+            refreshDispatcherCache: function() {
+              this.getInterns();
+            },
+            logMessageSent: function(code, name, type) {
+              console.log("[Mock Log] Sent " + type + " message to " + name + " (" + code + ")");
+              setTimeout(() => {
+                if (this.successHandler) {
+                  this.successHandler({ success: true, row: 42, loggedValue: new Date().toLocaleDateString() + " : " + type });
+                }
+              }, 200);
+            }
+          }
+        }
+      };
+      // Bind methods to maintain run context
+      const runObj = window.google.script.run;
+      runObj.getLeaderName = runObj.getLeaderName.bind(runObj);
+      runObj.updateLeaderName = runObj.updateLeaderName.bind(runObj);
+      runObj.getInterns = runObj.getInterns.bind(runObj);
+      runObj.refreshDispatcherCache = runObj.refreshDispatcherCache.bind(runObj);
+      runObj.logMessageSent = runObj.logMessageSent.bind(runObj);
+    }
+
+    let interns = [];
+    let selectedIntern = null;
+    let activeTab = 'completion';
+    let leaderName = 'Sandeep Kumar';
+    let currentFilter = 'all';
+
+    const defaultTemplates = {
+      completion: "*Subject:* Internship Completion \u2013 Uptoskills\n\n" +
+        "Dear *{{Name}}*,\n\n" +
+        "Congratulations on successfully completing your *{{Domain}} Internship* at *Uptoskills*.\n\n" +
+        "*Internship Details:*\n\n" +
+        "\u2022 *Name:* {{Name}}\n" +
+        "\u2022 *Email:* {{Email}}\n" +
+        "\u2022 *Intern Code:* {{Intern Code}}\n" +
+        "\u2022 *Domain:* {{Domain}}\n" +
+        "\u2022 *Start Date:* {{Start Date}}\n" +
+        "\u2022 *Original End Date:* {{End Date}}\n" +
+        "\u2022 *Extension Date (if applicable):* {{Extension Date}}\n\n" +
+        "To process your internship completion and certificate, please complete the following forms:\n\n" +
+        "*Completion Form:* {{Completion Form}}\n\n" +
+        "*Exit Form:* {{Exit Form}}\n\n" +
+        "Please ensure all required information is submitted accurately. Your certificate and other completion documents will be processed after successful verification.\n\n" +
+        "If you have any questions, feel free to reply to this message.\n\n" +
+        "Best Regards,\n\n" +
+        "*{{Leader Name}}*\n" +
+        "Senior Team Leader\n" +
+        "Uptoskills",
+
+      warning: "*Subject:* Attendance Warning\n\n" +
+        "Dear *{{Name}}*,\n\n" +
+        "Our records indicate that you have been absent from your *{{Domain}} Internship* for more than *3 consecutive working days* without prior intimation or approved leave.\n\n" +
+        "Please respond to this message and resume your internship within *24 hours*. If you are facing any issues, kindly inform your Team Leader immediately.\n\n" +
+        "Failure to respond or continued unauthorized absence may result in the *termination of your internship* in accordance with Uptoskills' internship policy.\n\n" +
+        "Best Regards,\n\n" +
+        "*{{Leader Name}}*\n" +
+        "Senior Team Leader\n" +
+        "Uptoskills",
+
+      terminate: "*Subject:* Internship Termination Notice\n\n" +
+        "Dear *{{Name}}*,\n\n" +
+        "This is to inform you that your internship with *Uptoskills* has been *terminated with immediate effect*.\n\n" +
+        "*Internship Details:*\n\n" +
+        "\u2022 *Name:* {{Name}}\n" +
+        "\u2022 *Email:* {{Email}}\n" +
+        "\u2022 *Domain:* {{Domain}}\n" +
+        "\u2022 *Start Date:* {{Start Date}}\n" +
+        "\u2022 *End Date:* {{End Date}}\n\n" +
+        "*Termination Reason:*\n" +
+        "{{Termination Reason}}\n\n" +
+        "This decision has been made after reviewing your internship status in accordance with Uptoskills internship policies.\n\n" +
+        "If you have any queries regarding this decision, you may reply to this message.\n\n" +
+        "We wish you success in your future endeavors.\n\n" +
+        "Best Regards,\n\n" +
+        "*{{Leader Name}}*\n" +
+        "Senior Team Leader\n" +
+        "Uptoskills",
+
+      joining: "*Subject:* Welcome to Uptoskills \u2013 Internship Confirmation\n\n" +
+        "Dear *{{Name}}*,\n\n" +
+        "Welcome to *Uptoskills*! We are pleased to have you join us as an intern.\n\n" +
+        "*New Interns Form:* {{New Interns Form}}\n\n" +
+        "Please ensure that you:\n" +
+        "\u2022 Join all official communication channels.\n" +
+        "\u2022 Follow the attendance guidelines.\n" +
+        "\u2022 Complete your assigned tasks within the given deadlines.\n" +
+        "\u2022 Inform your Team Leader in advance if you require any leave.\n\n" +
+        "We wish you a productive and successful internship experience.\n\n" +
+        "Best Regards,\n\n" +
+        "*{{Leader Name}}*\n" +
+        "Senior Team Leader\n" +
+        "Uptoskills"
+    };
+    const templates = {
+      completion: SafeStorage.getItem('tpl_completion') || defaultTemplates.completion,
+      warning: SafeStorage.getItem('tpl_warning') || defaultTemplates.warning,
+      terminate: SafeStorage.getItem('tpl_terminate') || defaultTemplates.terminate,
+      joining: SafeStorage.getItem('tpl_joining') || defaultTemplates.joining
+    };
+
+    window.onload = function() {
+      // Restore cached links safely
+      document.getElementById('completion-form-link').value = SafeStorage.getItem('completion_link') || 'https://docs.google.com/forms/d/e/1FAIpQLSdKLsNdoGUa08QYBsv2LmwwhJvjKyMk4KjG7njAWMSy4TApEA/viewform';
+      document.getElementById('exit-form-link').value = SafeStorage.getItem('exit_link') || 'https://docs.google.com/forms/d/e/1FAIpQLScZyFhN-GtwJqshBT1MKu4LoVzW1s0r_0QlE_tR-Uy0QLJTeQ/viewform';
+      document.getElementById('joining-form-link').value = SafeStorage.getItem('joining_link') || '';
+
+      document.getElementById('template-customizer').value = templates[activeTab];
+
+      document.addEventListener('click', function(e) {
+        if (!e.target.closest('.search-container')) {
+          showSearchResults(false);
+        }
+      });
+
+      google.script.run
+        .withSuccessHandler(response => {
+          if (response && response.success) {
+            leaderName = response.name;
+          }
+          document.getElementById('leader-name-text').innerText = leaderName;
+          document.getElementById('leader-input-val').value = leaderName;
+          updatePreview();
+        })
+        .withFailureHandler(() => {
+          document.getElementById('leader-name-text').innerText = leaderName;
+          document.getElementById('leader-input-val').value = leaderName;
+          updatePreview();
+        })
+        .getLeaderName();
+
+      fetchInternsList(false);
+    };
+
+    function showCustomAlert(message, title = "⚠️ Attention") {
+      document.getElementById('custom-alert-title').innerText = title;
+      document.getElementById('custom-alert-message').innerText = message;
+      document.getElementById('custom-alert-modal').classList.add('active');
+    }
+
+    function closeCustomAlert() {
+      document.getElementById('custom-alert-modal').classList.remove('active');
+    }
+
+    function fetchInternsList(bypassCache) {
+      bypassCache = bypassCache || false;
+      showLoader(true, "Loading intern list from Google Sheets...");
+
+      let loaded = false;
+
+      google.script.run
+        .withSuccessHandler(response => {
+          loaded = true;
+          if (response && response.success) {
+            showLoader(false);
+            interns = response.data || [];
+            
+            // Build dynamic team filters
+            const teamContainer = document.getElementById('team-filter-pills');
+            if (teamContainer) {
+              teamContainer.innerHTML = '<button class="filter-pill active" id="btn-filter-team-all" onclick="setTeamFilter(\'all\')">All Teams</button>';
+              const uniqueTeams = [];
+              interns.forEach(it => {
+                if (it.team && it.team !== 'N.A.' && it.team.trim() !== '') {
+                  if (uniqueTeams.indexOf(it.team) === -1) {
+                    uniqueTeams.push(it.team);
+                  }
+                }
+              });
+              uniqueTeams.sort();
+              uniqueTeams.forEach(team => {
+                const btn = document.createElement('button');
+                btn.className = 'filter-pill';
+                btn.innerText = team;
+                btn.onclick = function() { setTeamFilter(team); };
+                teamContainer.appendChild(btn);
+              });
+            }
+
+            populateSearchResults(interns);
+            updatePreview();
+
+            // Update status pill
+            const pill = document.getElementById('sync-status-pill');
+            if (pill) {
+              pill.style.display = 'inline-block';
+              if (response.cached) {
+                pill.innerText = "⚡ Cache Mode";
+                pill.style.color = "#a855f7"; // purple
+                pill.style.borderColor = "rgba(168, 85, 247, 0.2)";
+                pill.style.background = "rgba(168, 85, 247, 0.05)";
+              } else if (response.isDemo) {
+                pill.innerText = "🧪 Demo Mode";
+                pill.style.color = "#eab308"; // yellow
+                pill.style.borderColor = "rgba(234, 179, 8, 0.2)";
+                pill.style.background = "rgba(234, 179, 8, 0.05)";
+              } else {
+                pill.innerText = "🌐 Live Sheet";
+                pill.style.color = "#10b981"; // green
+                pill.style.borderColor = "rgba(16, 185, 129, 0.2)";
+                pill.style.background = "rgba(16, 185, 129, 0.05)";
+              }
+            }
+          } else {
+            showLoader(true, "Backend error: " + response.message, true);
+          }
+        })
+        .withFailureHandler(err => {
+          loaded = true;
+          showLoader(true, "Script error: " + err.toString(), true);
+        })[bypassCache ? 'refreshDispatcherCache' : 'getInterns']();
+
+      // Timeout fallback after 5 seconds to prevent getting stuck
+      setTimeout(function() {
+        if (!loaded) {
+          console.warn("Loading interns timed out. Showing option to use demo data.");
+          showLoader(true, "Connection is taking longer than expected. You can retry or use demo data.", true);
+        }
+      }, 5000);
+    }
+
+    function loadMockInterns() {
+      showLoader(false);
+
+      // Update status pill
+      const pill = document.getElementById('sync-status-pill');
+      if (pill) {
+        pill.style.display = 'inline-block';
+        pill.innerText = "🧪 Local Demo Mode";
+        pill.style.color = "#eab308"; // yellow
+        pill.style.borderColor = "rgba(234, 179, 8, 0.2)";
+        pill.style.background = "rgba(234, 179, 8, 0.05)";
+      }
+
+      interns = [
+        {
+          name: "Aarav Sharma (Demo)",
+          internCode: "INT-2026-001",
+          email: "aarav@example.com",
+          mobile: "919876543210",
+          domain: "Web Development",
+          startDate: "01/08/2026",
+          endDate: "31/08/2026",
+          extensionDate: "N.A.",
+          sentMessages: "05/08/2026 : Warning\n10/08/2026 : Warning",
+          rating: 7.95,
+          team: "College"
+        },
+        {
+          name: "Isha Patel (Demo)",
+          internCode: "INT-2026-002",
+          email: "isha@example.com",
+          mobile: "918765432109",
+          domain: "Digital Marketing",
+          startDate: "15/07/2026",
+          endDate: "20/08/2026",
+          extensionDate: "25/08/2026",
+          sentMessages: "",
+          rating: 5.50,
+          team: "Company"
+        },
+        {
+          name: "Rohan Verma (Demo)",
+          internCode: "INT-2026-003",
+          email: "rohan@example.com",
+          mobile: "917654321098",
+          domain: "Data Science",
+          startDate: "01/08/2026",
+          endDate: "31/08/2026",
+          extensionDate: "N.A.",
+          sentMessages: "12/08/2026 : Completion",
+          rating: 8.75,
+          team: "College"
+        }
+      ];
+
+      // Build dynamic team filters
+      const teamContainer = document.getElementById('team-filter-pills');
+      if (teamContainer) {
+        teamContainer.innerHTML = '<button class="filter-pill active" id="btn-filter-team-all" onclick="setTeamFilter(\'all\')">All Teams</button>';
+        const uniqueTeams = [];
+        interns.forEach(it => {
+          if (it.team && it.team !== 'N.A.' && it.team.trim() !== '') {
+            if (uniqueTeams.indexOf(it.team) === -1) {
+              uniqueTeams.push(it.team);
+            }
+          }
+        });
+        uniqueTeams.sort();
+        uniqueTeams.forEach(team => {
+          const btn = document.createElement('button');
+          btn.className = 'filter-pill';
+          btn.innerText = team;
+          btn.onclick = function() { setTeamFilter(team); };
+          teamContainer.appendChild(btn);
+        });
+      }
+
+      populateSearchResults(interns);
+      updatePreview();
+      showToast("Loaded demo interns!");
+    }
+
+    function showLoader(show, text = "", isError = false) {
+      const loader = document.getElementById('loader');
+      const spinner = document.getElementById('loader-spinner');
+      const statusText = document.getElementById('loader-text-status');
+      const errorContainer = document.getElementById('loader-error-container');
+      
+      if (show) {
+        statusText.innerText = text;
+        if (isError) {
+          spinner.style.display = 'none';
+          errorContainer.style.display = 'block';
+          statusText.style.color = 'var(--error)';
+        } else {
+          spinner.style.display = 'block';
+          errorContainer.style.display = 'none';
+          statusText.style.color = 'var(--text-muted)';
+        }
+        loader.classList.add('active');
+      } else {
+        loader.classList.remove('active');
+      }
+    }
+
+    function toggleLeaderEdit(editMode) {
+      const displayPanel = document.getElementById('leader-display-panel');
+      const editTrigger = document.getElementById('leader-edit-trigger');
+      const editPanel = document.getElementById('leader-edit-panel');
+
+      if (editMode) {
+        displayPanel.style.display = 'none';
+        editTrigger.style.display = 'none';
+        editPanel.classList.add('active');
+      } else {
+        displayPanel.style.display = 'block';
+        editTrigger.style.display = 'flex';
+        editPanel.classList.remove('active');
+      }
+    }
+
+    function saveLeaderName() {
+      const val = document.getElementById('leader-input-val').value.trim();
+      if (!val) {
+        showCustomAlert("Leader name cannot be empty.");
+        return;
+      }
+      showLoader(true, "Saving Team Leader name...");
+      google.script.run
+        .withSuccessHandler(response => {
+          showLoader(false);
+          if (response.success) {
+            leaderName = response.name;
+            document.getElementById('leader-name-text').innerText = response.name;
+            toggleLeaderEdit(false);
+            updatePreview();
+            showToast("Leader name updated!");
+          } else {
+            showCustomAlert("Failed to save: " + response.message);
+          }
+        })
+        .withFailureHandler(err => {
+          showLoader(false);
+          showCustomAlert("Error: " + err.toString());
+        })
+        .updateLeaderName(val);
+    }
+
+    function handleTemplateEdit() {
+      templates[activeTab] = document.getElementById('template-customizer').value;
+      updatePreview();
+    }
+
+    function saveTemplateChanges() {
+      const customizedText = document.getElementById('template-customizer').value;
+      templates[activeTab] = customizedText;
+      SafeStorage.setItem('tpl_' + activeTab, customizedText);
+      showToast("Template saved locally!");
+    }
+
+    function resetTemplateToDefault() {
+      templates[activeTab] = defaultTemplates[activeTab];
+      SafeStorage.removeItem('tpl_' + activeTab);
+      document.getElementById('template-customizer').value = defaultTemplates[activeTab];
+      updatePreview();
+      showToast("Template reset to default!");
+    }
+
+    function switchTab(tabId) {
+      activeTab = tabId;
+      document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+      document.getElementById('tab-' + tabId).classList.add('active');
+      
+      document.querySelectorAll('.config-section').forEach(sec => sec.classList.remove('active'));
+      document.getElementById('sec-' + tabId).classList.add('active');
+
+      document.getElementById('template-customizer').value = templates[tabId];
+
+      const previewLabels = {
+        completion: "Internship Completion Message",
+        warning: "Attendance Warning Message",
+        terminate: "Internship Termination Notice",
+        joining: "Internship Joining Message"
+      };
+      document.getElementById('preview-msg-type').innerText = previewLabels[tabId];
+
+      const isJoining = (tabId === 'joining');
+      document.getElementById('intern-selection-group').style.display = isJoining ? 'none' : 'flex';
+      document.getElementById('intern-badge-display').style.display = (isJoining || !selectedIntern) ? 'none' : 'grid';
+
+      updatePreview();
+    }
+
+    function setListFilter(filterType) {
+      currentFilter = filterType;
+      document.querySelectorAll('.filter-pills:not(#team-filter-pills) .filter-pill').forEach(pill => pill.classList.remove('active'));
+      
+      const pillIds = { 
+        all: 'btn-filter-all', 
+        completing: 'btn-filter-completing', 
+        warning: 'btn-filter-warning',
+        'best-rated': 'btn-filter-best-rated',
+        'low-rated': 'btn-filter-low-rated'
+      };
+      const activePill = document.getElementById(pillIds[filterType]);
+      if (activePill) activePill.classList.add('active');
+      
+      filterSearchResults();
+    }
+
+    let currentTeamFilter = 'all';
+    function setTeamFilter(team) {
+      currentTeamFilter = team;
+      document.querySelectorAll('#team-filter-pills .filter-pill').forEach(pill => pill.classList.remove('active'));
+      
+      const pills = document.getElementById('team-filter-pills').children;
+      for (let i = 0; i < pills.length; i++) {
+        if (pills[i].innerText === team || (team === 'all' && pills[i].id === 'btn-filter-team-all')) {
+          pills[i].classList.add('active');
+          break;
+        }
+      }
+      filterSearchResults();
+    }
+
+    function populateSearchResults(list) {
+      const resultsContainer = document.getElementById('search-results-list');
+      resultsContainer.innerHTML = '';
+
+      if (list.length === 0) {
+        const div = document.createElement('div');
+        div.className = 'search-item';
+        div.style.color = 'var(--text-muted)';
+        div.style.cursor = 'default';
+        div.innerText = 'No interns found matching filter.';
+        resultsContainer.appendChild(div);
+        return;
+      }
+
+      list.forEach(intern => {
+        const div = document.createElement('div');
+        div.className = 'search-item';
+        div.onclick = () => selectIntern(intern);
+        
+        let warningText = '';
+        if (intern.sentMessages && intern.sentMessages.trim() !== '') {
+          warningText = '<div style="color: var(--primary); font-size: 10px; margin-top: 4px; font-weight: 500;">⚠️ Logged: ' + intern.sentMessages.replace(/\n/g, ' | ') + '</div>';
+        }
+
+        // Build Rating Star Badge
+        let ratingBadge = '';
+        if (intern.rating && intern.rating !== 'N.A.') {
+          const ratingNum = parseFloat(intern.rating);
+          let ratingColor = '#f43f5e'; // red
+          let ratingBg = 'rgba(244, 63, 94, 0.15)';
+          let ratingBorder = 'rgba(244, 63, 94, 0.3)';
+          
+          if (ratingNum >= 7.5) {
+            ratingColor = '#10b981'; // green
+            ratingBg = 'rgba(16, 185, 129, 0.15)';
+            ratingBorder = 'rgba(16, 185, 129, 0.3)';
+          } else if (ratingNum >= 6.0) {
+            ratingColor = '#eab308'; // amber
+            ratingBg = 'rgba(234, 179, 8, 0.15)';
+            ratingBorder = 'rgba(234, 179, 8, 0.3)';
+          }
+          ratingBadge = '<span style="font-size: 9px; font-weight: 700; color: ' + ratingColor + '; background: ' + ratingBg + '; border: 1px solid ' + ratingBorder + '; padding: 1px 5px; border-radius: 4px; display: inline-flex; align-items: center; gap: 2px;">⭐ ' + ratingNum.toFixed(2) + '</span>';
+        } else {
+          ratingBadge = '<span style="font-size: 9px; font-weight: 500; color: var(--text-muted); background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.08); padding: 1px 5px; border-radius: 4px; display: inline-flex; align-items: center; gap: 2px;">⭐ N.A.</span>';
+        }
+
+        div.innerHTML = 
+          '<div style="display: flex; justify-content: space-between; align-items: center;">' +
+            '<div>' +
+              '<strong>' + intern.name + '</strong>' + (intern.internCode ? ' (' + intern.internCode + ')' : '') +
+            '</div>' +
+            '<div>' + ratingBadge + '</div>' +
+          '</div>' +
+          '<div class="search-item-meta">' +
+            (intern.domain || 'No Domain') + ' | Team: ' + (intern.team || 'N.A.') + ' | ' + (intern.mobile || 'No Mobile') +
+            warningText +
+          '</div>';
+          
+        resultsContainer.appendChild(div);
+      });
+    }
+
+    function showSearchResults(show) {
+      const resultsContainer = document.getElementById('search-results-list');
+      if (show) {
+        resultsContainer.classList.add('active');
+      } else {
+        setTimeout(() => resultsContainer.classList.remove('active'), 200);
+      }
+    }
+
+    function filterSearchResults() {
+      const query = document.getElementById('intern-search').value.toLowerCase().trim();
+      let filtered = interns;
+      
+      if (currentFilter === 'completing') {
+        const today = new Date();
+        today.setHours(0,0,0,0);
+        filtered = filtered.filter(intern => {
+          const compStr = (intern.extensionDate && intern.extensionDate !== 'N.A.') ? intern.extensionDate : intern.endDate;
+          if (!compStr) return false;
+          const parts = compStr.split('/');
+          if (parts.length !== 3) return false;
+          const compDate = new Date(parseInt(parts[2], 10), parseInt(parts[1], 10) - 1, parseInt(parts[0], 10));
+          const diffDays = Math.ceil((compDate.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
+          return diffDays >= 0 && diffDays <= 2;
+        });
+      } else if (currentFilter === 'warning') {
+        filtered = filtered.filter(intern => intern.sentMessages && intern.sentMessages.trim() !== '');
+      } else if (currentFilter === 'best-rated') {
+        filtered = filtered.filter(intern => intern.rating && intern.rating !== 'N.A.' && parseFloat(intern.rating) >= 7.5);
+      } else if (currentFilter === 'low-rated') {
+        filtered = filtered.filter(intern => intern.rating && intern.rating !== 'N.A.' && parseFloat(intern.rating) < 6.0);
+      }
+
+      // Filter by Team
+      if (currentTeamFilter !== 'all') {
+        filtered = filtered.filter(intern => intern.team === currentTeamFilter);
+      }
+      
+      if (query) {
+        filtered = filtered.filter(intern => {
+          return intern.name.toLowerCase().indexOf(query) !== -1 || 
+                 intern.internCode.toLowerCase().indexOf(query) !== -1 || 
+                 intern.domain.toLowerCase().indexOf(query) !== -1;
+        });
+      }
+
+      // Apply sorting based on ratings filter
+      if (currentFilter === 'best-rated') {
+        filtered.sort((a, b) => {
+          const valA = a.rating === 'N.A.' ? 0 : parseFloat(a.rating);
+          const valB = b.rating === 'N.A.' ? 0 : parseFloat(b.rating);
+          return valB - valA; // Descending (highest ratings first)
+        });
+      } else if (currentFilter === 'low-rated') {
+        filtered.sort((a, b) => {
+          const valA = a.rating === 'N.A.' ? 99 : parseFloat(a.rating);
+          const valB = b.rating === 'N.A.' ? 99 : parseFloat(b.rating);
+          return valA - valB; // Ascending (lowest ratings first)
+        });
+      } else {
+        // Default alphabetical
+        filtered.sort((a, b) => a.name.localeCompare(b.name));
+      }
+
+      populateSearchResults(filtered);
+      if (currentFilter !== 'all' || currentTeamFilter !== 'all' || query !== '') {
+        showSearchResults(true);
+      }
+    }
+
+    function selectIntern(intern) {
+      selectedIntern = intern;
+      document.getElementById('intern-search').value = intern.name;
+      document.getElementById('badge-name').innerText = intern.name;
+      document.getElementById('badge-code').innerText = intern.internCode || 'N.A.';
+      document.getElementById('badge-domain').innerText = intern.domain || 'N.A.';
+      document.getElementById('badge-mobile').innerText = intern.mobile || 'N.A.';
+      document.getElementById('badge-start').innerText = intern.startDate || 'N.A.';
+      document.getElementById('badge-end').innerText = intern.endDate || 'N.A.';
+      document.getElementById('badge-extension').innerText = intern.extensionDate || 'N.A.';
+      document.getElementById('badge-logs').innerText = intern.sentMessages || 'None';
+
+      // Update team in details card
+      const teamEl = document.getElementById('badge-team');
+      if (teamEl) {
+        teamEl.innerText = intern.team || 'N.A.';
+      }
+
+      // Update rating in details card
+      const ratingEl = document.getElementById('badge-rating');
+      if (ratingEl) {
+        const ratingVal = intern.rating || 'N.A.';
+        if (ratingVal !== 'N.A.') {
+          const ratingNum = parseFloat(ratingVal);
+          ratingEl.innerText = '⭐ ' + ratingNum.toFixed(2);
+          if (ratingNum >= 7.5) {
+            ratingEl.style.color = 'var(--success)';
+          } else if (ratingNum >= 6.0) {
+            ratingEl.style.color = '#eab308'; // amber
+          } else {
+            ratingEl.style.color = 'var(--error)';
+          }
+        } else {
+          ratingEl.innerText = '⭐ N.A.';
+          ratingEl.style.color = 'var(--text-muted)';
+        }
+      }
+
+      document.getElementById('intern-badge-display').style.display = 'grid';
+      showSearchResults(false);
+      updatePreview();
+    }
+
+    function compileMessage(withFormat) {
+      let template = templates[activeTab];
+      let nameVal = "", emailVal = "N.A.", codeVal = "N.A.", domainVal = "N.A.", startVal = "N.A.", endVal = "N.A.", extensionVal = "N.A.";
+      let formsLinks = {};
+
+      if (activeTab === 'joining') {
+        nameVal = document.getElementById('join-name').value.trim() || '{{Name}}';
+        formsLinks.joining = document.getElementById('joining-form-link').value.trim() || '{{New Interns Form Link}}';
+      } else {
+        if (!selectedIntern) return "Please select an intern to preview the message.";
+        nameVal = selectedIntern.name;
+        emailVal = selectedIntern.email || 'N.A.';
+        codeVal = selectedIntern.internCode || 'N.A.';
+        domainVal = selectedIntern.domain || 'N.A.';
+        startVal = selectedIntern.startDate || 'N.A.';
+        endVal = selectedIntern.endDate || 'N.A.';
+        extensionVal = selectedIntern.extensionDate || 'N.A.';
+        
+        formsLinks.completion = document.getElementById('completion-form-link').value.trim() || '{{Completion Form Link}}';
+        formsLinks.exit = document.getElementById('exit-form-link').value.trim() || '{{Exit Form Link}}';
+        formsLinks.terminationReason = document.getElementById('termination-reason').value.trim() || '{{Termination Reason}}';
+      }
+
+      let output = template
+        .replace(/\{\{Name\}\}/g, nameVal)
+        .replace(/\{\{Email\}\}/g, emailVal)
+        .replace(/\{\{Intern Code\}\}/g, codeVal)
+        .replace(/\{\{Domain\}\}/g, domainVal)
+        .replace(/\{\{Start Date\}\}/g, startVal)
+        .replace(/\{\{End Date\}\}/g, endVal)
+        .replace(/\{\{Extension Date\}\}/g, extensionVal)
+        .replace(/\{\{Leader Name\}\}/g, leaderName)
+        .replace(/\{\{Completion Form\}\}/g, formsLinks.completion)
+        .replace(/\{\{Exit Form\}\}/g, formsLinks.exit)
+        .replace(/\{\{Termination Reason\}\}/g, formsLinks.terminationReason)
+        .replace(/\{\{New Interns Form\}\}/g, formsLinks.joining);
+
+      if (!withFormat) {
+        output = output.replace(/\*/g, '').replace(/\u2022/g, '-');
+      }
+      return output;
+    }
+
+    function updatePreview() {
+      const formattedText = compileMessage(true);
+      let displayHTML = formattedText
+        .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+        .replace(/\*(.*?)\*/g, "<strong>$1</strong>");
+      document.getElementById('message-preview-box').innerHTML = displayHTML;
+    }
+
+    function showToast(text) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-text').innerText = text;
+      toast.classList.add('active');
+      setTimeout(() => toast.classList.remove('active'), 2500);
+    }
+
+    function copyMessageText() {
+      const text = compileMessage(true);
+      const el = document.createElement('textarea');
+      el.value = text;
+      document.body.appendChild(el);
+      el.select();
+      document.execCommand('copy');
+      document.body.removeChild(el);
+      showToast("Copied to clipboard!");
+    }
+
+    function dispatchMessage(withFormat) {
+      let messageText = compileMessage(withFormat);
+      let phone = "", name = "", internCode = "";
+
+      if (activeTab === 'joining') {
+        name = document.getElementById('join-name').value.trim();
+        phone = document.getElementById('join-phone').value.trim();
+        if (!name || !phone) {
+          showCustomAlert("Please fill in the Name and Phone fields.");
+          return;
+        }
+        SafeStorage.setItem('joining_link', document.getElementById('joining-form-link').value.trim());
+      } else {
+        if (!selectedIntern) {
+          showCustomAlert("Please select an intern first.");
+          return;
+        }
+        name = selectedIntern.name;
+        phone = selectedIntern.mobile;
+        internCode = selectedIntern.internCode;
+        if (!phone) {
+          showCustomAlert("This intern does not have a mobile number recorded.");
+          return;
+        }
+        SafeStorage.setItem('completion_link', document.getElementById('completion-form-link').value.trim());
+        SafeStorage.setItem('exit_link', document.getElementById('exit-form-link').value.trim());
+      }
+
+      let cleanedPhone = phone.replace(/[+\s\-]/g, '');
+      if (cleanedPhone.length === 10) cleanedPhone = '91' + cleanedPhone;
+
+      const whatsappUrl = "https://api.whatsapp.com/send?phone=" + cleanedPhone + "&text=" + encodeURIComponent(messageText);
+
+      if (activeTab !== 'joining') {
+        const readableType = { completion: "Completion", warning: "Warning", terminate: "Terminate" };
+        var additionalData = {};
+        if (activeTab === 'terminate') {
+          additionalData.terminationReason = document.getElementById('termination-reason').value.trim();
+        }
+        google.script.run
+          .withSuccessHandler(response => {
+            if (response.success) {
+              console.log("Logged successfully to row: " + response.row);
+              if (response.archiveStatus) console.log("Archive status: " + response.archiveStatus);
+            }
+          })
+          .logMessageSent(internCode, name, readableType[activeTab], additionalData);
+      }
+
+      window.open(whatsappUrl, '_blank');
+      showToast("Redirecting to WhatsApp...");
+    }
+  </script>
+</body>
+</html>

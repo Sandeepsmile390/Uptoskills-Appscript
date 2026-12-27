@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <meta charset="utf-8">
+  <!-- Google Font -->
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+      --bg-color: #0b0f19;
+      --card-bg: rgba(22, 30, 49, 0.7);
+      --card-border: rgba(255, 255, 255, 0.06);
+      --primary: #c084fc;
+      --primary-hover: #a855f7;
+      --primary-glow: rgba(168, 85, 247, 0.3);
+      --success: #10b981;
+      --success-glow: rgba(16, 185, 129, 0.15);
+      --error: #ef4444;
+      --error-glow: rgba(239, 68, 68, 0.15);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --input-bg: rgba(15, 23, 42, 0.6);
+      --border-focus: rgba(168, 85, 247, 0.4);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Outfit', sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      padding: 16px;
+      font-size: 13px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .header {
+      margin-bottom: 18px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--card-border);
+      text-align: center;
+    }
+    .header h2 {
+      font-size: 18px;
+      font-weight: 700;
+      background: linear-gradient(135deg, #ffffff 40%, #c084fc 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .header p {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.25);
+    }
+
+    .stat-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .stat-row:last-child {
+      margin-bottom: 0;
+    }
+    .stat-label {
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+    .stat-val {
+      font-weight: 700;
+      color: white;
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 20px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      border: 1px solid transparent;
+    }
+    .status-badge.inactive {
+      background-color: rgba(239, 68, 68, 0.1);
+      color: var(--error);
+      border-color: rgba(239, 68, 68, 0.2);
+    }
+    .status-badge.active {
+      background-color: rgba(16, 185, 129, 0.1);
+      color: var(--success);
+      border-color: rgba(16, 185, 129, 0.2);
+    }
+
+    .section-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--primary);
+      margin-bottom: 10px;
+    }
+
+    .form-item {
+      padding: 10px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+    }
+    .form-item:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+    .form-title {
+      font-weight: 600;
+      margin-bottom: 4px;
+      color: white;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .form-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .btn {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      color: white;
+      margin-bottom: 10px;
+    }
+    .btn:last-child {
+      margin-bottom: 0;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #a855f7 0%, #6366f1 100%);
+      box-shadow: 0 4px 12px var(--primary-glow);
+    }
+    .btn-primary:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 15px rgba(168, 85, 247, 0.45);
+      filter: brightness(1.1);
+    }
+    .btn-secondary {
+      background-color: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--card-border);
+    }
+    .btn-secondary:hover:not(:disabled) {
+      background-color: rgba(255, 255, 255, 0.1);
+    }
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    /* Logs panel */
+    .log-container {
+      background: rgba(0, 0, 0, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.03);
+      border-radius: 8px;
+      padding: 10px;
+      font-family: monospace;
+      font-size: 11px;
+      color: #94a3b8;
+      max-height: 120px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+    }
+
+    .loader {
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 12px;
+      margin: 10px 0;
+      display: none;
+    }
+    .spinner {
+      width: 14px;
+      height: 14px;
+      border: 2px solid rgba(168, 85, 247, 0.25);
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      display: inline-block;
+      vertical-align: middle;
+      margin-right: 6px;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <h2>Google Form Sync</h2>
+    <p>Push intern names from Attendance sheet to Google Forms dropdowns</p>
+  </div>
+
+  <!-- Loading Display -->
+  <div id="loader" class="loader">
+    <span class="spinner"></span> Syncing...
+  </div>
+
+  <!-- Card 1: Core status statistics -->
+  <div class="card">
+    <div class="stat-row">
+      <span class="stat-label">Sheet Intern Count:</span>
+      <span class="stat-val" id="sheet-count">--</span>
+    </div>
+    <div class="stat-row">
+      <span class="stat-label">Auto-Sync Trigger:</span>
+      <span id="trigger-badge" class="status-badge inactive">Inactive</span>
+    </div>
+  </div>
+
+  <!-- Card 2: Google Forms listing -->
+  <div class="card">
+    <div class="section-title">Target Forms Status</div>
+    <div id="forms-list">
+      <p style="color: var(--text-muted); font-size: 12px;">Loading forms status...</p>
+    </div>
+  </div>
+
+  <!-- Card 3: Control Buttons -->
+  <div class="card">
+    <button class="btn btn-primary" id="btn-sync" onclick="triggerSync()">
+      🔄 Sync Names Now
+    </button>
+    <button class="btn btn-secondary" id="btn-trigger" onclick="toggleTrigger()">
+      ⚙️ Enable Auto-Sync Trigger
+    </button>
+  </div>
+
+  <!-- Card 4: Operation logs -->
+  <div class="card">
+    <div class="section-title" style="margin-bottom: 6px;">Sync Activity Log</div>
+    <div class="log-container" id="log-box">Initialized Forms Sync. Ready.</div>
+  </div>
+
+  <script>
+    let triggerActive = false;
+
+    window.onload = function() {
+      refreshSyncStatus();
+    };
+
+    function showLoader(show, text = "Syncing...") {
+      const loader = document.getElementById('loader');
+      loader.style.display = show ? 'block' : 'none';
+      if (show) {
+        document.getElementById('btn-sync').disabled = true;
+        document.getElementById('btn-trigger').disabled = true;
+      } else {
+        document.getElementById('btn-sync').disabled = false;
+        document.getElementById('btn-trigger').disabled = false;
+      }
+    }
+
+    function addLog(message) {
+      const logBox = document.getElementById('log-box');
+      const now = new Date().toLocaleTimeString();
+      logBox.innerHTML = `[${now}] ${message}\n` + logBox.innerHTML;
+    }
+
+    function refreshSyncStatus() {
+      google.script.run
+        .withSuccessHandler(onStatusLoaded)
+        .withFailureHandler(onActionFailed)
+        .getFormSyncStatus();
+    }
+
+    function onStatusLoaded(status) {
+      document.getElementById('sheet-count').innerText = status.namesCount;
+      
+      triggerActive = status.triggerActive;
+      const triggerBadge = document.getElementById('trigger-badge');
+      const triggerBtn = document.getElementById('btn-trigger');
+      
+      if (triggerActive) {
+        triggerBadge.className = "status-badge active";
+        triggerBadge.innerText = "Active";
+        triggerBtn.innerText = "🔕 Disable Auto-Sync Trigger";
+      } else {
+        triggerBadge.className = "status-badge inactive";
+        triggerBadge.innerText = "Inactive";
+        triggerBtn.innerText = "🔔 Enable Auto-Sync Trigger";
+      }
+
+      const formsList = document.getElementById('forms-list');
+      formsList.innerHTML = '';
+
+      status.forms.forEach(form => {
+        const item = document.createElement('div');
+        item.className = 'form-item';
+        
+        let statusStyle = form.status === 'Connected' ? 'color: var(--success);' : 'color: var(--error);';
+        
+        item.innerHTML = `
+          <div class="form-title" title="${form.name}">${form.name}</div>
+          <div class="form-meta">
+            <span style="${statusStyle}">● ${form.status}</span>
+            <span>Choices: <strong>${form.count}</strong></span>
+          </div>
+        `;
+        formsList.appendChild(item);
+      });
+    }
+
+    function triggerSync() {
+      showLoader(true);
+      addLog("Starting manual synchronization...");
+      
+      google.script.run
+        .withSuccessHandler(onSyncComplete)
+        .withFailureHandler(onActionFailed)
+        .syncInternNamesToForms();
+    }
+
+    function onSyncComplete(response) {
+      showLoader(false);
+      if (response.success) {
+        addLog("Sync successful!");
+        response.results.forEach(res => {
+          if (res.success) {
+            addLog(`✓ ${res.formName}: Updated ${res.count} options.`);
+          } else {
+            addLog(`✗ ${res.formName}: ${res.message}`);
+          }
+        });
+      } else {
+        addLog("Sync failed: " + response.message);
+        alert("Sync failed: " + response.message);
+      }
+      refreshSyncStatus();
+    }
+
+    function toggleTrigger() {
+      showLoader(true, "Updating trigger...");
+      if (triggerActive) {
+        addLog("Removing background sheet trigger...");
+        google.script.run
+          .withSuccessHandler(response => {
+            showLoader(false);
+            addLog(response.message);
+            refreshSyncStatus();
+          })
+          .withFailureHandler(onActionFailed)
+          .removeFormSyncTrigger();
+      } else {
+        addLog("Installing background sheet trigger...");
+        google.script.run
+          .withSuccessHandler(response => {
+            showLoader(false);
+            addLog(response.message);
+            refreshSyncStatus();
+          })
+          .withFailureHandler(onActionFailed)
+          .setupFormSyncTrigger();
+      }
+    }
+
+    function onActionFailed(err) {
+      showLoader(false);
+      addLog("Error: " + err.toString());
+      alert("Apps Script action failed: " + err.toString());
+      refreshSyncStatus();
+    }
+  </script>
+</body>
+</html>

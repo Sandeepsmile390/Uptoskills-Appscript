@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Intern Weekly Ratings Portal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+      --bg-gradient: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
+      --panel-bg: rgba(30, 41, 59, 0.7);
+      --border-color: rgba(255, 255, 255, 0.08);
+      --accent-color: #6366f1;
+      --accent-glow: rgba(99, 102, 241, 0.4);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Outfit', sans-serif;
+      background: var(--bg-gradient);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 2rem 1.5rem;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1200px;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 1rem;
+    }
+
+    header h1 {
+      font-size: 2.25rem;
+      font-weight: 700;
+      letter-spacing: -0.05em;
+      margin-bottom: 0.5rem;
+      background: linear-gradient(to right, #818cf8, #c084fc);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    header p {
+      color: var(--text-muted);
+      font-size: 1rem;
+    }
+
+    /* Controls Panel */
+    .controls-panel {
+      background: var(--panel-bg);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 1.5rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3);
+    }
+
+    .control-group {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .control-group label {
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+
+    select, input[type="text"] {
+      background: rgba(15, 23, 42, 0.6);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      padding: 0.6rem 1rem;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      outline: none;
+      transition: all 0.2s;
+    }
+
+    select:focus, input[type="text"]:focus {
+      border-color: var(--accent-color);
+      box-shadow: 0 0 0 3px var(--accent-glow);
+    }
+
+    button {
+      background: var(--accent-color);
+      color: white;
+      border: none;
+      padding: 0.6rem 1.25rem;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    button:hover {
+      background: #4f46e5;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px var(--accent-glow);
+    }
+
+    button:active {
+      transform: translateY(0);
+    }
+
+    button:disabled {
+      background: rgba(99, 102, 241, 0.4);
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+
+    /* Table Container */
+    .table-container {
+      background: var(--panel-bg);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+
+    th {
+      background: rgba(15, 23, 42, 0.4);
+      padding: 1rem 1.25rem;
+      font-size: 0.85rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    td {
+      padding: 1rem 1.25rem;
+      font-size: 0.95rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+      vertical-align: middle;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    tr:hover td {
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    .intern-name {
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .score-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.25rem 0.5rem;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .score-badge.success {
+      background: rgba(16, 185, 129, 0.15);
+      color: var(--success);
+    }
+
+    .score-badge.warning {
+      background: rgba(245, 158, 11, 0.15);
+      color: var(--warning);
+    }
+
+    .score-badge.danger {
+      background: rgba(239, 68, 68, 0.15);
+      color: var(--danger);
+    }
+
+    .detail-text {
+      display: block;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 0.25rem;
+    }
+
+    /* Manual input slider styling */
+    .manual-score-input {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .manual-score-input input[type="number"] {
+      width: 60px;
+      padding: 0.4rem;
+      background: rgba(15, 23, 42, 0.6);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      border-radius: 6px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      text-align: center;
+      outline: none;
+    }
+
+    .manual-score-input input[type="range"] {
+      flex-grow: 1;
+      accent-color: var(--accent-color);
+      cursor: pointer;
+    }
+
+    .total-score-col {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #a78bfa;
+    }
+
+    /* Status Notifications */
+    .toast {
+      position: fixed;
+      bottom: 2rem;
+      right: 2rem;
+      padding: 1rem 1.5rem;
+      border-radius: 10px;
+      background: #1e293b;
+      border: 1px solid var(--border-color);
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5);
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      transform: translateY(150%);
+      transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      z-index: 1000;
+    }
+
+    .toast.show {
+      transform: translateY(0);
+    }
+
+    .toast.success {
+      border-left: 4px solid var(--success);
+    }
+
+    .toast.error {
+      border-left: 4px solid var(--danger);
+    }
+
+    .loader {
+      border: 3px solid rgba(255, 255, 255, 0.1);
+      border-radius: 50%;
+      border-top: 3px solid var(--accent-color);
+      width: 24px;
+      height: 24px;
+      animation: spin 1s linear infinite;
+      display: inline-block;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    .overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(15, 23, 42, 0.7);
+      backdrop-filter: blur(4px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1rem;
+      z-index: 999;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+
+    .overlay.show {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .search-box {
+      width: 280px;
+    }
+
+    .footer {
+      text-align: center;
+      margin-top: 2rem;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <header>
+      <h1>Weekly Intern Ratings Portal</h1>
+      <p>Calculate and publish weekly performance metrics based on preset system criteria and manual inputs</p>
+    </header>
+
+    <!-- Controls Panel -->
+    <div class="controls-panel">
+      <div class="control-group">
+        <label for="weekSelect">Select Week ending (Sunday):</label>
+        <select id="weekSelect">
+          <option value="">Loading weeks...</option>
+        </select>
+        <button id="loadBtn" onclick="loadWeeklyRatings()" disabled>Fetch Ratings</button>
+      </div>
+
+      <div class="control-group">
+        <input type="text" id="searchInput" class="search-box" placeholder="Filter interns by name..." oninput="filterTable()">
+      </div>
+
+      <button id="submitBtn" onclick="submitRatings()" style="background: var(--success);" disabled>
+        Publish Ratings to Sheet
+      </button>
+    </div>
+
+    <!-- Comments API Warning Banner -->
+    <div id="commentsWarning" style="display: none; background: rgba(245, 158, 11, 0.15); border: 1px solid var(--warning); color: var(--text-main); padding: 1rem; border-radius: 12px; font-size: 0.9rem; line-height: 1.4; margin-bottom: 1rem;">
+    </div>
+
+    <!-- Ratings Table -->
+    <div class="table-container">
+      <table id="ratingsTable">
+        <thead>
+          <tr>
+            <th>Intern Name</th>
+            <th>Attendance Score (Max 6)</th>
+            <th>AI Assessment (Max 1)</th>
+            <th>Leagues Score (Max 1)</th>
+            <th>Criteria Bonus (Max 1)</th>
+            <th>Manual Rating (Max 1)</th>
+            <th>Total Rating (Max 10)</th>
+          </tr>
+        </thead>
+        <tbody id="tableBody">
+          <tr>
+            <td colspan="7" style="text-align: center; color: var(--text-muted); padding: 3rem;">
+              Select a week above and click "Fetch Ratings" to load calculations.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="footer">
+    Weekly Ratings Automation System &copy; 2026
+  </div>
+
+  <!-- Loading Overlay -->
+  <div id="loadingOverlay" class="overlay">
+    <div class="loader"></div>
+    <span id="loadingMessage" style="font-weight: 500;">Loading System Data...</span>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast">
+    <span id="toastMessage"></span>
+  </div>
+
+  <script>
+    var globalRatingsList = [];
+
+    // Load available weeks on startup
+    window.addEventListener('DOMContentLoaded', function() {
+      showLoading(true, "Fetching available weeks list...");
+      google.script.run
+        .withSuccessHandler(function(weeks) {
+          showLoading(false);
+          var select = document.getElementById('weekSelect');
+          select.innerHTML = '';
+          
+          if (weeks.length === 0) {
+            select.innerHTML = '<option value="">No Sundays found in Ratings Sheet</option>';
+            return;
+          }
+          
+          // Reverse so latest week is first
+          weeks.reverse();
+          
+          weeks.forEach(function(w) {
+            var opt = document.createElement('option');
+            opt.value = w.dateStr;
+            opt.textContent = w.dateStr;
+            select.appendChild(opt);
+          });
+          
+          document.getElementById('loadBtn').disabled = false;
+        })
+        .withFailureHandler(function(err) {
+          showLoading(false);
+          showToast("Failed to fetch weeks: " + err, "error");
+        })
+        .getWeeksList();
+    });
+
+    function showLoading(show, message) {
+      var overlay = document.getElementById('loadingOverlay');
+      var msg = document.getElementById('loadingMessage');
+      if (show) {
+        msg.textContent = message || "Processing...";
+        overlay.classList.add('show');
+      } else {
+        overlay.classList.remove('show');
+      }
+    }
+
+    function showToast(message, type) {
+      var toast = document.getElementById('toast');
+      var msgSpan = document.getElementById('toastMessage');
+      
+      toast.className = 'toast show ' + (type || 'success');
+      msgSpan.textContent = message;
+      
+      setTimeout(function() {
+        toast.classList.remove('show');
+      }, 4000);
+    }
+
+    function loadWeeklyRatings() {
+      var weekSelect = document.getElementById('weekSelect');
+      var dateStr = weekSelect.value;
+      if (!dateStr) return;
+      
+      showLoading(true, "Scanning Attendance grids and response forms...");
+      
+      google.script.run
+        .withSuccessHandler(function(result) {
+          showLoading(false);
+          if (result.success) {
+            globalRatingsList = result.data;
+            
+            // Toggle comments warning banner
+            var warningDiv = document.getElementById('commentsWarning');
+            if (result.commentsError) {
+              warningDiv.innerHTML = "⚠️ " + result.commentsError;
+              warningDiv.style.display = 'block';
+            } else {
+              warningDiv.style.display = 'none';
+            }
+            
+            renderTable(globalRatingsList);
+            document.getElementById('submitBtn').disabled = false;
+            showToast("Calculated system ratings for week ending " + dateStr, "success");
+          } else {
+            showToast(result.message, "error");
+          }
+        })
+        .withFailureHandler(function(err) {
+          showLoading(false);
+          showToast("Failed to fetch weekly data: " + err, "error");
+        })
+        .fetchWeeklyData(dateStr);
+    }
+
+    function renderTable(list) {
+      var tbody = document.getElementById('tableBody');
+      tbody.innerHTML = '';
+      
+      if (list.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align: center; color: var(--text-muted); padding: 3rem;">No interns found.</td></tr>';
+        return;
+      }
+      
+      list.forEach(function(item, idx) {
+        var tr = document.createElement('tr');
+        tr.dataset.index = idx;
+        
+        // Name
+        var tdName = document.createElement('td');
+        var nameSpan = document.createElement('span');
+        nameSpan.className = 'intern-name';
+        nameSpan.textContent = item.name;
+        tdName.appendChild(nameSpan);
+        
+        if (item.existingScore !== null) {
+          var existSpan = document.createElement('span');
+          existSpan.className = 'detail-text';
+          existSpan.style.color = 'var(--success)';
+          existSpan.textContent = "Currently saved: " + item.existingScore;
+          tdName.appendChild(existSpan);
+        }
+        
+        if (item.existingNote) {
+          var noteDiv = document.createElement('div');
+          noteDiv.className = 'detail-text';
+          noteDiv.style.color = 'var(--warning)';
+          noteDiv.style.fontStyle = 'italic';
+          noteDiv.style.marginTop = '0.35rem';
+          noteDiv.style.maxWidth = '250px';
+          noteDiv.style.whiteSpace = 'pre-wrap';
+          noteDiv.textContent = "📝 Note: " + item.existingNote;
+          tdName.appendChild(noteDiv);
+        }
+
+        if (item.existingComment) {
+          var commentDiv = document.createElement('div');
+          commentDiv.className = 'detail-text';
+          commentDiv.style.color = '#38bdf8';
+          commentDiv.style.fontStyle = 'italic';
+          commentDiv.style.marginTop = '0.35rem';
+          commentDiv.style.maxWidth = '250px';
+          commentDiv.style.whiteSpace = 'pre-wrap';
+          commentDiv.textContent = "💬 Comment: " + item.existingComment;
+          tdName.appendChild(commentDiv);
+        }
+        tr.appendChild(tdName);
+        
+        // Attendance
+        var tdAtt = document.createElement('td');
+        var attBadge = document.createElement('span');
+        attBadge.className = 'score-badge ' + (item.attendanceScore === 6 ? 'success' : (item.attendanceScore >= 4 ? 'warning' : 'danger'));
+        attBadge.textContent = item.attendanceScore + " / 6";
+        tdAtt.appendChild(attBadge);
+        var attDetail = document.createElement('span');
+        attDetail.className = 'detail-text';
+        attDetail.textContent = item.attendanceDetails;
+        tdAtt.appendChild(attDetail);
+        tr.appendChild(tdAtt);
+        
+        // AI
+        var tdAi = document.createElement('td');
+        var aiBadge = document.createElement('span');
+        aiBadge.className = 'score-badge ' + (item.aiAssessmentScore === 1 ? 'success' : 'danger');
+        aiBadge.textContent = item.aiAssessmentScore + " / 1";
+        tdAi.appendChild(aiBadge);
+        var aiDetail = document.createElement('span');
+        aiDetail.className = 'detail-text';
+        aiDetail.textContent = item.aiAssessmentCount + " response(s) this month";
+        tdAi.appendChild(aiDetail);
+        tr.appendChild(tdAi);
+        
+        // Leagues
+        var tdLeagues = document.createElement('td');
+        var leaguesBadge = document.createElement('span');
+        leaguesBadge.className = 'score-badge ' + (item.leaguesScore === 1 ? 'success' : 'danger');
+        leaguesBadge.textContent = item.leaguesScore + " / 1";
+        tdLeagues.appendChild(leaguesBadge);
+        var leaguesDetail = document.createElement('span');
+        leaguesDetail.className = 'detail-text';
+        leaguesDetail.textContent = item.leaguesCount + " submit(s) this week";
+        tdLeagues.appendChild(leaguesDetail);
+        tr.appendChild(tdLeagues);
+        
+        // Bonus criteria
+        var tdBonus = document.createElement('td');
+        var bonusBadge = document.createElement('span');
+        bonusBadge.className = 'score-badge ' + (item.allCriteriaScore === 1 ? 'success' : 'danger');
+        bonusBadge.textContent = item.allCriteriaScore + " / 1";
+        tdBonus.appendChild(bonusBadge);
+        var bonusDetail = document.createElement('span');
+        bonusDetail.className = 'detail-text';
+        bonusDetail.textContent = item.allCriteriaScore === 1 ? "All met" : "Incomplete";
+        tdBonus.appendChild(bonusDetail);
+        tr.appendChild(tdBonus);
+        
+        // Manual rating
+        var tdManual = document.createElement('td');
+        var manualDiv = document.createElement('div');
+        manualDiv.className = 'manual-score-input';
+        
+        var numInput = document.createElement('input');
+        numInput.type = 'number';
+        numInput.min = '0';
+        numInput.step = '0.1';
+        numInput.value = item.manualScore;
+        numInput.style.width = '80px';
+        numInput.style.padding = '0.5rem';
+        numInput.style.borderRadius = '6px';
+        numInput.style.background = 'rgba(15, 23, 42, 0.6)';
+        numInput.style.border = '1px solid var(--border-color)';
+        numInput.style.color = 'var(--text-main)';
+        numInput.style.textAlign = 'center';
+        numInput.style.outline = 'none';
+        numInput.oninput = function() {
+          var val = parseFloat(this.value) || 0;
+          if (val < 0) {
+            val = 0;
+          }
+          this.value = val;
+          updateTotal(idx, val);
+        };
+        
+        manualDiv.appendChild(numInput);
+        tdManual.appendChild(manualDiv);
+        tr.appendChild(tdManual);
+        
+        // Total
+        var tdTotal = document.createElement('td');
+        tdTotal.className = 'total-score-col';
+        var initTotal = item.attendanceScore + item.aiAssessmentScore + item.leaguesScore + item.allCriteriaScore + item.manualScore;
+        tdTotal.textContent = initTotal.toFixed(1);
+        tr.appendChild(tdTotal);
+        
+        tbody.appendChild(tr);
+      });
+      
+      filterTable();
+    }
+
+    function updateTotal(idx, manualVal) {
+      globalRatingsList[idx].manualScore = manualVal;
+      
+      var tbody = document.getElementById('tableBody');
+      var row = tbody.querySelector('tr[data-index="' + idx + '"]');
+      if (row) {
+        var item = globalRatingsList[idx];
+        var total = item.attendanceScore + item.aiAssessmentScore + item.leaguesScore + item.allCriteriaScore + manualVal;
+        
+        var totalCell = row.querySelector('.total-score-col');
+        if (totalCell) {
+          totalCell.textContent = total.toFixed(1);
+        }
+      }
+    }
+
+    function filterTable() {
+      var query = document.getElementById('searchInput').value.toLowerCase().trim();
+      var tbody = document.getElementById('tableBody');
+      var rows = tbody.querySelectorAll('tr[data-index]');
+      
+      rows.forEach(function(row) {
+        var nameSpan = row.querySelector('.intern-name');
+        if (nameSpan) {
+          var name = nameSpan.textContent.toLowerCase();
+          if (name.indexOf(query) !== -1) {
+            row.style.display = '';
+          } else {
+            row.style.display = 'none';
+          }
+        }
+      });
+    }
+
+    function submitRatings() {
+      var weekSelect = document.getElementById('weekSelect');
+      var dateStr = weekSelect.value;
+      if (!dateStr) return;
+      
+      showLoading(true, "Publishing ratings to central Google Sheet...");
+      
+      var submitList = globalRatingsList.map(function(item) {
+        var calculated = item.attendanceScore + item.aiAssessmentScore + item.leaguesScore + item.allCriteriaScore + item.manualScore;
+        var total = calculated.toFixed(1);
+        
+        var presentCount = 0;
+        var match = item.attendanceDetails.match(/Presents:\s*(\d+)/);
+        if (match) {
+          presentCount = parseInt(match[1], 10);
+        }
+        return {
+          name: item.name,
+          rowIndex: item.rowIndex,
+          totalScore: total,
+          isOverridden: !!item.isOverridden,
+          presentCount: presentCount,
+          attendanceScore: item.attendanceScore,
+          aiAssessmentScore: item.aiAssessmentScore,
+          aiAssessmentCount: item.aiAssessmentCount,
+          leaguesScore: item.leaguesScore,
+          leaguesCount: item.leaguesCount,
+          allCriteriaScore: item.allCriteriaScore,
+          manualScore: item.manualScore
+        };
+      });
+      
+      google.script.run
+        .withSuccessHandler(function(result) {
+          showLoading(false);
+          if (result.success) {
+            showToast(result.message, "success");
+            loadWeeklyRatings();
+          } else {
+            showToast(result.message, "error");
+          }
+        })
+        .withFailureHandler(function(err) {
+          showLoading(false);
+          showToast("Failed to publish ratings: " + err, "error");
+        })
+        .submitWeeklyRatings(dateStr, submitList);
+    }
+  </script>
+</body>
+</html>

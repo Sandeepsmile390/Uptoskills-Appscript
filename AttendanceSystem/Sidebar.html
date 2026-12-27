@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <meta charset="utf-8">
+  <!-- Google Font -->
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+      --bg-color: #0b0f19;
+      --card-bg: rgba(22, 30, 49, 0.7);
+      --card-border: rgba(255, 255, 255, 0.06);
+      --primary: #a855f7;
+      --primary-hover: #b55fe6;
+      --primary-glow: rgba(168, 85, 247, 0.3);
+      --success: #10b981;
+      --success-glow: rgba(16, 185, 129, 0.15);
+      --error: #ef4444;
+      --error-glow: rgba(239, 68, 68, 0.15);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --input-bg: rgba(15, 23, 42, 0.6);
+      --border-focus: rgba(168, 85, 247, 0.4);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Outfit', sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      padding: 16px;
+      font-size: 14px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .header {
+      margin-bottom: 20px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--card-border);
+      text-align: center;
+    }
+    .header h2 {
+      font-size: 20px;
+      font-weight: 700;
+      background: linear-gradient(135deg, #ffffff 40%, #c084fc 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .header p {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 16px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 12px;
+      border-radius: 20px;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      border: 1px solid transparent;
+    }
+    .status-badge.inactive {
+      background-color: rgba(239, 68, 68, 0.1);
+      color: var(--error);
+      border-color: rgba(239, 68, 68, 0.2);
+      box-shadow: 0 0 10px var(--error-glow);
+    }
+    .status-badge.active {
+      background-color: rgba(16, 185, 129, 0.1);
+      color: var(--success);
+      border-color: rgba(16, 185, 129, 0.2);
+      box-shadow: 0 0 10px var(--success-glow);
+    }
+    .badge-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background-color: currentColor;
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+    .form-group label {
+      display: block;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+    }
+
+    select, input[type="text"], input[type="number"] {
+      width: 100%;
+      padding: 12px 14px;
+      background: var(--input-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 8px;
+      font-size: 14px;
+      font-family: inherit;
+      color: white;
+      outline: none;
+      transition: all 0.2s ease;
+    }
+    select:focus, input[type="text"]:focus, input[type="number"]:focus {
+      border-color: var(--border-focus);
+      box-shadow: 0 0 8px var(--primary-glow);
+      background: rgba(15, 23, 42, 0.85);
+    }
+    select option {
+      background: #121829;
+      color: white;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      color: white;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #a855f7 0%, #6366f1 100%);
+      box-shadow: 0 4px 15px var(--primary-glow);
+    }
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 18px rgba(168, 85, 247, 0.5);
+      filter: brightness(1.1);
+    }
+    .btn-secondary {
+      background-color: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--card-border);
+      color: var(--text-main);
+    }
+    .btn-secondary:hover {
+      background-color: rgba(255, 255, 255, 0.12);
+      border-color: rgba(255, 255, 255, 0.2);
+    }
+    .btn-danger {
+      background: linear-gradient(135deg, #ef4444 0%, #b91c1c 100%);
+      box-shadow: 0 4px 15px var(--error-glow);
+    }
+    .btn-danger:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 18px rgba(239, 68, 68, 0.35);
+      filter: brightness(1.1);
+    }
+    .btn-small {
+      padding: 10px 14px;
+      width: auto;
+      font-size: 12px;
+      flex-shrink: 0;
+    }
+
+    .active-session-info {
+      text-align: center;
+      padding: 10px 0;
+    }
+    .passcode-display {
+      font-size: 34px;
+      font-weight: 800;
+      color: var(--primary);
+      text-shadow: 0 0 10px rgba(168, 85, 247, 0.3);
+      letter-spacing: 3px;
+      margin: 12px 0;
+      font-family: monospace;
+      background: rgba(0, 0, 0, 0.2);
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px dashed rgba(168, 85, 247, 0.4);
+    }
+    .timer-display {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 6px;
+    }
+
+    .loader {
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 12px;
+      margin: 12px 0;
+      display: none;
+    }
+    .spinner {
+      width: 16px;
+      height: 16px;
+      border: 2px solid rgba(168, 85, 247, 0.25);
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      display: inline-block;
+      vertical-align: middle;
+      margin-right: 6px;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <h2>Attendance Dashboard</h2>
+    <p>Control student check-in windows & passcodes</p>
+  </div>
+
+  <!-- Card 1: System Status indicator -->
+  <div class="card" style="display: flex; justify-content: space-between; align-items: center; padding: 14px 18px;">
+    <span style="font-weight: 600;">System Status:</span>
+    <span id="status-badge" class="status-badge inactive">
+      <span class="badge-dot"></span>
+      <span id="status-text">Inactive</span>
+    </span>
+  </div>
+
+  <!-- Loading Indicator -->
+  <div id="loader" class="loader">
+    <span class="spinner"></span> Processing...
+  </div>
+
+  <!-- Card 2: Configuration panel (Show when session is Inactive) -->
+  <div id="config-panel" class="card">
+    <div class="form-group">
+      <label for="duration">Session Duration</label>
+      <select id="duration" onchange="toggleCustomDuration()">
+        <option value="2">2 Minutes (Demo)</option>
+        <option value="5" selected>5 Minutes</option>
+        <option value="10">10 Minutes</option>
+        <option value="15">15 Minutes</option>
+        <option value="30">30 Minutes</option>
+        <option value="45">45 Minutes</option>
+        <option value="60">1 Hour</option>
+        <option value="120">2 Hours</option>
+        <option value="240">4 Hours</option>
+        <option value="480">8 Hours</option>
+        <option value="custom">Custom...</option>
+      </select>
+    </div>
+
+    <div id="custom-duration-container" class="form-group" style="display: none;">
+      <label for="custom-duration">Custom Duration (Minutes)</label>
+      <input type="number" id="custom-duration" min="1" max="1440" placeholder="Enter minutes">
+    </div>
+
+    <div class="form-group">
+      <label for="passcode">Session Passcode</label>
+      <div class="input-row">
+        <input type="text" id="passcode" placeholder="4-digit code" maxlength="8">
+        <button class="btn btn-secondary btn-small" onclick="generateRandomCode()">Random</button>
+      </div>
+    </div>
+
+    <button id="start-btn" class="btn btn-primary" onclick="startSession()">
+      Start Attendance Session
+    </button>
+    <button class="btn btn-secondary" onclick="refreshInternList()" style="margin-top: 10px;">
+      🔄 Sync/Refresh Interns
+    </button>
+  </div>
+
+  <!-- Card 3: Live Session Info (Show when session is Active) -->
+  <div id="active-panel" class="card" style="display: none;">
+    <div class="active-session-info">
+      <p style="font-size: 11px; text-transform: uppercase; letter-spacing: 0.8px; color: var(--text-muted)">
+        Share code in Meet:
+      </p>
+      <div id="passcode-box" class="passcode-display">----</div>
+      
+      <div class="timer-display" id="timer-box">00:00</div>
+      <p id="expiry-box" style="font-size: 11px; color: var(--text-muted)">Expires at --:--</p>
+    </div>
+
+    <button id="stop-btn" class="btn btn-danger" onclick="stopSession()" style="margin-top: 15px;">
+      Stop Attendance Session
+    </button>
+  </div>
+
+  <script>
+    let countdownInterval;
+
+    window.onload = function() {
+      generateRandomCode();
+      checkSessionStatus();
+      setInterval(checkSessionStatus, 5000); // Check status every 5 seconds
+    };
+
+    function showLoader(show) {
+      document.getElementById('loader').style.display = show ? 'block' : 'none';
+    }
+
+    function toggleCustomDuration() {
+      const select = document.getElementById('duration');
+      const container = document.getElementById('custom-duration-container');
+      if (select.value === 'custom') {
+        container.style.display = 'block';
+        document.getElementById('custom-duration').focus();
+      } else {
+        container.style.display = 'none';
+      }
+    }
+
+    function generateRandomCode() {
+      const code = Math.floor(1000 + Math.random() * 9000);
+      document.getElementById('passcode').value = code;
+    }
+
+    function checkSessionStatus() {
+      google.script.run
+        .withSuccessHandler(onStatusRetrieved)
+        .getSessionStatus();
+    }
+
+    function onStatusRetrieved(status) {
+      const statusBadge = document.getElementById('status-badge');
+      const statusText = document.getElementById('status-text');
+      const configPanel = document.getElementById('config-panel');
+      const activePanel = document.getElementById('active-panel');
+      const passcodeBox = document.getElementById('passcode-box');
+
+      clearInterval(countdownInterval);
+
+      if (status.isOpen && status.timeLeft > 0) {
+        statusBadge.className = 'status-badge active';
+        statusText.innerText = 'Active';
+
+        configPanel.style.display = 'none';
+        activePanel.style.display = 'block';
+
+        passcodeBox.innerText = status.passcode;
+        startCountdown(status.timeLeft);
+      } else {
+        statusBadge.className = 'status-badge inactive';
+        statusText.innerText = 'Inactive';
+
+        configPanel.style.display = 'block';
+        activePanel.style.display = 'none';
+      }
+    }
+
+    function startCountdown(seconds) {
+      const timerBox = document.getElementById('timer-box');
+      
+      function updateTimerDisplay(sec) {
+        const mins = Math.floor(sec / 60);
+        const secs = sec % 60;
+        timerBox.innerText = 
+          (mins < 10 ? '0' : '') + mins + ':' + 
+          (secs < 10 ? '0' : '') + secs;
+      }
+
+      updateTimerDisplay(seconds);
+
+      countdownInterval = setInterval(() => {
+        seconds--;
+        if (seconds <= 0) {
+          clearInterval(countdownInterval);
+          checkSessionStatus();
+        } else {
+          updateTimerDisplay(seconds);
+        }
+      }, 1000);
+    }
+
+    function startSession() {
+      const select = document.getElementById('duration');
+      let duration = select.value;
+      const passcode = document.getElementById('passcode').value.trim();
+
+      if (duration === 'custom') {
+        const customInput = document.getElementById('custom-duration').value.trim();
+        const customMin = parseInt(customInput, 10);
+        if (!customInput || isNaN(customMin) || customMin <= 0) {
+          alert('Please enter a valid positive number of minutes for custom duration!');
+          return;
+        }
+        duration = customMin;
+      }
+
+      if (!passcode) {
+        alert('Please enter or generate a passcode before starting!');
+        return;
+      }
+
+      showLoader(true);
+
+      google.script.run
+        .withSuccessHandler(response => {
+          showLoader(false);
+          if (response.success) {
+            checkSessionStatus();
+          } else {
+            alert('Error starting session.');
+          }
+        })
+        .withFailureHandler(err => {
+          showLoader(false);
+          alert('Network Error: ' + err.toString());
+        })
+        .startSession(duration, passcode);
+    }
+
+    function stopSession() {
+      showLoader(true);
+      google.script.run
+        .withSuccessHandler(response => {
+          showLoader(false);
+          if (response.success) {
+            checkSessionStatus();
+          }
+        })
+        .withFailureHandler(err => {
+          showLoader(false);
+          alert('Network Error: ' + err.toString());
+        })
+        .stopSession();
+    }
+
+    function refreshInternList() {
+      showLoader(true);
+      google.script.run
+        .withSuccessHandler(response => {
+          showLoader(false);
+          if (response.success) {
+            alert('Intern list synced successfully! Cached ' + response.data.length + ' interns.');
+          } else {
+            alert('Error syncing: ' + response.message);
+          }
+        })
+        .withFailureHandler(err => {
+          showLoader(false);
+          alert('Network Error: ' + err.toString());
+        })
+        .refreshInternListCache();
+    }
+  </script>
+</body>
+</html>

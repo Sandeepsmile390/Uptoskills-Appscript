@@ -1,0 +1,981 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Intern Task & Attendance Submission</title>
+  
+  <!-- Google Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+      --bg-gradient: radial-gradient(circle at 50% 50%, #1e1b4b, #0f0c29, #050515);
+      --card-bg: rgba(255, 255, 255, 0.04);
+      --card-border: rgba(255, 255, 255, 0.08);
+      --primary-color: #a855f7;
+      --primary-hover: #c084fc;
+      --primary-glow: rgba(168, 85, 247, 0.35);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --success-color: #10b981;
+      --success-glow: rgba(16, 185, 129, 0.2);
+      --error-color: #ef4444;
+      --error-glow: rgba(239, 68, 68, 0.2);
+      --input-bg: rgba(15, 23, 42, 0.6);
+      --input-focus-border: rgba(168, 85, 247, 0.5);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Outfit', sans-serif;
+      background: var(--bg-gradient);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-main);
+      padding: 24px 12px;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Ambient background glowing blobs */
+    .glowing-blob {
+      position: absolute;
+      width: 400px;
+      height: 400px;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 0;
+      filter: blur(130px);
+      opacity: 0.5;
+    }
+    .blob-top-left {
+      top: -10%;
+      left: -10%;
+      background: radial-gradient(circle, var(--primary-color), transparent 70%);
+    }
+    .blob-bottom-right {
+      bottom: -10%;
+      right: -10%;
+      background: radial-gradient(circle, #3b82f6, transparent 70%);
+    }
+
+    .container {
+      width: 100%;
+      max-width: 580px;
+      background: var(--card-bg);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--card-border);
+      border-radius: 24px;
+      padding: 40px 30px;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+      z-index: 1;
+      position: relative;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+
+    header h1 {
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      background: linear-gradient(135deg, #ffffff 30%, #c084fc 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 8px;
+    }
+
+    header p {
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
+    .form-row {
+      display: flex;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .form-group {
+      flex: 1;
+      position: relative;
+    }
+
+    .form-group.full-width {
+      margin-bottom: 18px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 8px;
+      color: var(--text-muted);
+    }
+
+    .form-group input, 
+    .form-group select, 
+    .form-group textarea {
+      width: 100%;
+      background: var(--input-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      font-size: 14px;
+      font-family: inherit;
+      color: white;
+      outline: none;
+      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .form-group textarea {
+      resize: vertical;
+      min-height: 90px;
+    }
+
+    .form-group input:focus, 
+    .form-group select:focus, 
+    .form-group textarea:focus {
+      border-color: var(--input-focus-border);
+      box-shadow: 0 0 0 4px var(--primary-glow);
+      background: rgba(15, 23, 42, 0.85);
+    }
+
+    .form-group input::placeholder, 
+    .form-group textarea::placeholder {
+      color: rgba(255, 255, 255, 0.25);
+    }
+
+    .form-group select {
+      appearance: none;
+      cursor: pointer;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 16px center;
+      padding-right: 44px;
+    }
+
+    .form-group select option {
+      background: #110e2e;
+      color: white;
+    }
+
+    input[type="date"]::-webkit-calendar-picker-indicator {
+      filter: invert(0.8);
+      cursor: pointer;
+      opacity: 0.6;
+      transition: opacity 0.2s;
+    }
+    input[type="date"]::-webkit-calendar-picker-indicator:hover {
+      opacity: 1;
+    }
+
+    /* Autocomplete dropdown styles */
+    .autocomplete-container {
+      position: relative;
+    }
+    .search-input-wrapper {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .search-input-wrapper input {
+      padding-right: 44px;
+    }
+    .dropdown-arrow {
+      position: absolute;
+      right: 16px;
+      color: var(--text-muted);
+      pointer-events: none;
+      transition: transform 0.25s ease, color 0.25s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .search-input-wrapper.open .dropdown-arrow {
+      transform: rotate(180deg);
+      color: var(--primary-color);
+    }
+    .autocomplete-items {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      z-index: 999;
+      background: rgba(15, 21, 36, 0.96);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      max-height: 250px;
+      overflow-y: auto;
+      margin-top: 6px;
+      box-shadow: 0 15px 30px rgba(0, 0, 0, 0.6);
+      display: none;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(255,255,255,0.1) transparent;
+    }
+    .autocomplete-items::-webkit-scrollbar {
+      width: 6px;
+    }
+    .autocomplete-items::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 4px;
+    }
+    .autocomplete-items.open {
+      display: block;
+      animation: slideDown 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    .autocomplete-item {
+      padding: 14px 16px;
+      cursor: pointer;
+      font-size: 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+      transition: all 0.2s ease;
+      color: var(--text-main);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .autocomplete-item:last-child {
+      border-bottom: none;
+    }
+    .autocomplete-item:hover, 
+    .autocomplete-item.active {
+      background: rgba(168, 85, 247, 0.15);
+      color: white;
+    }
+    .autocomplete-item .intern-code-badge {
+      background: rgba(168, 85, 247, 0.15);
+      color: #e9d5ff;
+      font-size: 11px;
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-weight: 500;
+      border: 1px solid rgba(168, 85, 247, 0.25);
+    }
+
+    .btn-submit {
+      width: 100%;
+      background: linear-gradient(135deg, #a855f7 0%, #6366f1 100%);
+      border: none;
+      color: white;
+      padding: 16px;
+      font-size: 15px;
+      font-weight: 600;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      box-shadow: 0 8px 20px var(--primary-glow);
+      margin-top: 20px;
+    }
+    .btn-submit:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 24px rgba(168, 85, 247, 0.55);
+      filter: brightness(1.1);
+    }
+    .btn-submit:active:not(:disabled) {
+      transform: translateY(0);
+    }
+    .btn-submit:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .screen-state {
+      display: none;
+      text-align: center;
+      animation: fadeIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    .screen-state.active {
+      display: block;
+    }
+
+    .status-icon-container {
+      width: 72px;
+      height: 72px;
+      margin: 0 auto 20px auto;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3);
+    }
+    .closed-icon, .error-icon {
+      background: rgba(239, 68, 68, 0.12);
+      color: var(--error-color);
+      border: 1px solid rgba(239, 68, 68, 0.25);
+      box-shadow: 0 0 25px var(--error-glow);
+    }
+    .success-icon {
+      background: rgba(16, 185, 129, 0.12);
+      color: var(--success-color);
+      border: 1px solid rgba(16, 185, 129, 0.25);
+      box-shadow: 0 0 25px var(--success-glow);
+    }
+
+    .screen-state h2 {
+      font-size: 24px;
+      font-weight: 700;
+      margin-bottom: 12px;
+      letter-spacing: -0.5px;
+    }
+    .screen-state p {
+      font-size: 14px;
+      color: var(--text-muted);
+      line-height: 1.6;
+      margin-bottom: 25px;
+    }
+
+    .btn-action {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--card-border);
+      color: white;
+      padding: 12px 24px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 600;
+      transition: all 0.2s ease;
+      text-decoration: none;
+      display: inline-block;
+    }
+    .btn-action:hover {
+      background: rgba(255, 255, 255, 0.12);
+      border-color: rgba(255, 255, 255, 0.2);
+      transform: translateY(-1px);
+    }
+
+    .spinner {
+      width: 20px;
+      height: 20px;
+      border: 3px solid rgba(255, 255, 255, 0.25);
+      border-top-color: white;
+      border-radius: 50%;
+      animation: spin 0.8s infinite linear;
+      display: none;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes slideDown {
+      from { opacity: 0; transform: translateY(-8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 520px) {
+      .container {
+        padding: 30px 20px;
+        border-radius: 20px;
+      }
+      .form-row {
+        flex-direction: column;
+        gap: 18px;
+        margin-bottom: 0;
+      }
+      .form-group {
+        margin-bottom: 18px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="glowing-blob blob-top-left"></div>
+  <div class="glowing-blob blob-bottom-right"></div>
+
+  <div class="container">
+    
+    <!-- STATE 1: Submission Form -->
+    <? if (isOpen) { ?>
+      <div id="form-screen" class="screen-state active">
+        <header>
+          <h1>Task & Attendance Submission</h1>
+          <p>Complete your daily status and attendance update</p>
+        </header>
+
+        <form id="attendance-form" onsubmit="handleFormSubmit(event)">
+          
+          <!-- Searchable Intern Selector -->
+          <div class="form-group full-width autocomplete-container" style="margin-bottom: 18px;">
+            <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
+              <label for="internSearch" style="margin-bottom: 0;">Search Your Name</label>
+              <span id="sync-status-pill" style="font-size: 9px; color: var(--text-muted); background: rgba(255,255,255,0.05); padding: 1px 6px; border-radius: 12px; font-weight: 600; border: 1px solid rgba(255,255,255,0.08); display: none;"></span>
+            </div>
+            <div class="search-input-wrapper">
+              <input type="text" id="internSearch" placeholder="Loading intern list..." autocomplete="off" required>
+              <div class="dropdown-arrow">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+              </div>
+            </div>
+            <div id="autocomplete-list" class="autocomplete-items"></div>
+            <small style="color: var(--text-muted); font-size: 11px; display: block; margin-top: 6px;">Type to search your name. Values will autofill below.</small>
+          </div>
+
+          <!-- Autofilled read-only fields -->
+          <div class="form-row">
+            <div class="form-group">
+              <label for="name">Full Name</label>
+              <input type="text" id="name" readonly required placeholder="Auto-populated">
+            </div>
+            <div class="form-group">
+              <label for="internCode">Intern Code</label>
+              <input type="text" id="internCode" readonly required placeholder="Auto-populated">
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="teamName">Team Name</label>
+              <select id="teamName" required>
+                <option value="" disabled selected>Select team</option>
+                <option value="Student">Student</option>
+                <option value="College">College</option>
+                <option value="Mentor">Mentor</option>
+                <option value="Admin">Admin</option>
+                <option value="Company">Company</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="taskStatus">Task Status</label>
+              <select id="taskStatus" required>
+                <option value="" disabled selected>Select status</option>
+                <option value="Completed">Completed</option>
+                <option value="In Progress">In Progress</option>
+                <option value="Assigned">Assigned</option>
+                <option value="On Hold">On Hold</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="assignedDate">Assigned Date</label>
+              <input type="date" id="assignedDate" required>
+            </div>
+            <div class="form-group">
+              <label for="deadline">Deadline Date</label>
+              <input type="date" id="deadline" required>
+            </div>
+          </div>
+
+          <div class="form-group full-width">
+            <label for="taskDescription">Task Description</label>
+            <textarea id="taskDescription" required placeholder="Describe what tasks you worked on today..."></textarea>
+          </div>
+
+          <div class="form-group full-width">
+            <label for="passcode">Attendance Passcode</label>
+            <input type="text" id="passcode" required placeholder="Enter the passcode provided by supervisor" autocomplete="off" style="text-transform: uppercase;">
+          </div>
+
+          <button type="submit" id="submit-btn" class="btn-submit">
+            <span class="spinner" id="btn-spinner"></span>
+            <span id="btn-text">Submit Status & Attendance</span>
+          </button>
+        </form>
+      </div>
+    <? } else { ?>
+      <!-- STATE 2: Attendance Closed -->
+      <div id="closed-screen" class="screen-state active">
+        <div class="status-icon-container closed-icon">
+          <svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+          </svg>
+        </div>
+        <h2>Session Inactive</h2>
+        <p>The submission window is currently closed. Please ask your supervisor to active the attendance session.</p>
+        <button onclick="window.location.reload()" class="btn-action">Refresh Page</button>
+      </div>
+    <? } ?>
+
+    <!-- STATE 3: Success Screen -->
+    <div id="success-screen" class="screen-state">
+      <div class="status-icon-container success-icon">
+        <svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+        </svg>
+      </div>
+      <h2>Thank You!</h2>
+      <p id="success-message">Your status and attendance update has been submitted successfully.</p>
+      <button onclick="resetForm()" class="btn-action">Submit Another Response</button>
+    </div>
+
+    <!-- STATE 4: Error Screen -->
+    <div id="error-screen" class="screen-state">
+      <div class="status-icon-container error-icon">
+        <svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+        </svg>
+      </div>
+      <h2>Submission Failed</h2>
+      <p id="error-message">Invalid passcode or session closed. Try again.</p>
+      <button onclick="backToForm()" class="btn-action">Try Again</button>
+    </div>
+
+  </div>
+
+  <script>
+    // Safe LocalStorage wrapper to prevent sandbox SecurityError in sandboxed iframe environments
+    const SafeStorage = {
+      memoryStore: {},
+      getItem: function(key) {
+        try {
+          return window.localStorage.getItem(key);
+        } catch (e) {
+          console.warn("Storage blocked or unavailable, using memory cache.", e);
+          return this.memoryStore[key] || null;
+        }
+      },
+      setItem: function(key, value) {
+        try {
+          window.localStorage.setItem(key, value);
+        } catch (e) {
+          console.warn("Storage blocked or unavailable, using memory cache.", e);
+          this.memoryStore[key] = value;
+        }
+      },
+      removeItem: function(key) {
+        try {
+          window.localStorage.removeItem(key);
+        } catch (e) {
+          console.warn("Storage blocked or unavailable, using memory cache.", e);
+          delete this.memoryStore[key];
+        }
+      }
+    };
+
+    // Mock google.script.run for local browser testing/offline fallback
+    if (typeof google === 'undefined' || !google.script || !google.script.run) {
+      console.warn("Running in local browser (Google Apps Script environment not detected). Using mock backend services.");
+      window.google = {
+        script: {
+          run: {
+            successHandler: null,
+            failureHandler: null,
+            withSuccessHandler: function(handler) {
+              this.successHandler = handler;
+              return this;
+            },
+            withFailureHandler: function(handler) {
+              this.failureHandler = handler;
+              return this;
+            },
+            getInternList: function() {
+              setTimeout(() => {
+                if (this.successHandler) {
+                  this.successHandler({
+                    success: true,
+                    data: [
+                      { name: "Aarav Sharma (Demo)", code: "INT-2026-001" },
+                      { name: "Isha Patel (Demo)", code: "INT-2026-002" },
+                      { name: "Rohan Verma (Demo)", code: "INT-2026-003" }
+                    ]
+                  });
+                }
+              }, 600);
+            },
+            submitAttendance: function(payload) {
+              setTimeout(() => {
+                if (this.successHandler) {
+                  this.successHandler({ success: true, message: "Mock Attendance submitted successfully for " + payload.name });
+                }
+              }, 800);
+            }
+          }
+        }
+      };
+      // Bind methods to maintain run context
+      window.google.script.run.getInternList = window.google.script.run.getInternList.bind(window.google.script.run);
+      window.google.script.run.submitAttendance = window.google.script.run.submitAttendance.bind(window.google.script.run);
+    }
+
+    let internsData = [];
+    let currentFocus = -1;
+
+    // Helper to get formatted date string for duplicate checking
+    function getTodayString() {
+      const today = new Date();
+      return today.getFullYear() + '-' + (today.getMonth() + 1) + '-' + today.getDate();
+    }
+
+    // Initialize dropdown & autofills on window load
+    window.onload = function() {
+      // Clean up Apps Script scriptlet artifacts if running locally in a browser
+      const bodyHtml = document.body.innerHTML;
+      if (bodyHtml.includes('<' + '?') || bodyHtml.includes('&lt;' + '?')) {
+        console.log("Local browser preview detected. Adjusting active screens.");
+        const closedScreen = document.getElementById('closed-screen');
+        if (closedScreen) closedScreen.classList.remove('active');
+        const formScreen = document.getElementById('form-screen');
+        if (formScreen) formScreen.classList.add('active');
+      }
+
+      const today = new Date().toISOString().split('T')[0];
+      const assignedDateInput = document.getElementById('assignedDate');
+      const deadlineInput = document.getElementById('deadline');
+      
+      if (assignedDateInput) assignedDateInput.value = today;
+      if (deadlineInput) deadlineInput.value = today;
+
+      // Local browser block: one submission per day
+      const lastCheckin = SafeStorage.getItem('lastCheckinDate');
+      const todayStr = getTodayString();
+      if (lastCheckin === todayStr) {
+        document.getElementById('success-message').innerText = "You have already submitted your update for today on this device!";
+        showScreen('success-screen');
+        return;
+      }
+
+      // Fetch master list of interns if the form is active
+      const searchInput = document.getElementById('internSearch');
+      if (searchInput) {
+        searchInput.placeholder = "Loading intern list...";
+        searchInput.disabled = true;
+        
+        let loaded = false;
+        
+        google.script.run
+          .withSuccessHandler(function(res) {
+            loaded = true;
+            onInternsLoaded(res);
+          })
+          .withFailureHandler(function(err) {
+            loaded = true;
+            onInternsFailed(err);
+          })
+          .getInternList();
+          
+        // Timeout fallback after 5 seconds to prevent getting stuck
+        setTimeout(function() {
+          if (!loaded) {
+            console.warn("Loading interns timed out. Falling back to demo data.");
+            onInternsFailed("Timeout: Connection to Google Sheet is slow.");
+          }
+        }, 5000);
+          
+        initAutocomplete();
+      }
+    }
+
+    // Initialize Custom Autocomplete events
+    function initAutocomplete() {
+      const searchInput = document.getElementById('internSearch');
+      const listContainer = document.getElementById('autocomplete-list');
+      const wrapper = document.querySelector('.search-input-wrapper');
+
+      searchInput.addEventListener('click', function() {
+        if (internsData.length > 0) {
+          renderSuggestions(this.value);
+        }
+      });
+
+      searchInput.addEventListener('input', function() {
+        document.getElementById('name').value = '';
+        document.getElementById('internCode').value = '';
+        renderSuggestions(this.value);
+      });
+
+      searchInput.addEventListener('keydown', function(e) {
+        let listItems = listContainer.getElementsByClassName('autocomplete-item');
+        if (!listContainer.classList.contains('open')) return;
+
+        if (e.keyCode === 40) { // Arrow Down
+          currentFocus++;
+          addActive(listItems);
+        } else if (e.keyCode === 38) { // Arrow Up
+          currentFocus--;
+          addActive(listItems);
+        } else if (e.keyCode === 13) { // Enter
+          e.preventDefault();
+          if (currentFocus > -1 && listItems[currentFocus]) {
+            listItems[currentFocus].click();
+          }
+        }
+      });
+
+      document.addEventListener('click', function(e) {
+        if (!wrapper.contains(e.target) && e.target !== listContainer) {
+          closeSuggestions();
+        }
+      });
+    }
+
+    function renderSuggestions(val) {
+      const listContainer = document.getElementById('autocomplete-list');
+      const wrapper = document.querySelector('.search-input-wrapper');
+      
+      listContainer.innerHTML = '';
+      currentFocus = -1;
+
+      // Filter matching names or codes
+      const filtered = internsData.filter(intern => {
+        const nameMatch = intern.name.toLowerCase().indexOf(val.toLowerCase()) !== -1;
+        const codeMatch = intern.code && intern.code.toLowerCase().indexOf(val.toLowerCase()) !== -1;
+        return nameMatch || codeMatch;
+      });
+
+      // Append filtered suggestions
+      filtered.forEach(intern => {
+        const div = document.createElement('div');
+        div.className = 'autocomplete-item';
+        
+        const nameSpan = document.createElement('span');
+        nameSpan.textContent = intern.name;
+        div.appendChild(nameSpan);
+        
+        if (intern.code && intern.code !== 'N/A') {
+          const badge = document.createElement('span');
+          badge.className = 'intern-code-badge';
+          badge.textContent = intern.code;
+          div.appendChild(badge);
+        }
+        
+        div.addEventListener('click', function() {
+          selectIntern(intern);
+        });
+        listContainer.appendChild(div);
+      });
+
+      listContainer.classList.add('open');
+      wrapper.classList.add('open');
+    }
+
+    function selectIntern(intern) {
+      const searchInput = document.getElementById('internSearch');
+      const nameInput = document.getElementById('name');
+      const codeInput = document.getElementById('internCode');
+      
+      searchInput.value = intern.name + (intern.code && intern.code !== 'N/A' ? ' (' + intern.code + ')' : '');
+      nameInput.value = intern.name;
+      codeInput.value = (intern.code && intern.code !== 'N/A') ? intern.code : 'N/A';
+      
+      setFieldReadOnly('name', true);
+      setFieldReadOnly('internCode', true);
+      
+      closeSuggestions();
+    }
+
+    function closeSuggestions() {
+      const listContainer = document.getElementById('autocomplete-list');
+      const wrapper = document.querySelector('.search-input-wrapper');
+      if (listContainer) listContainer.classList.remove('open');
+      if (wrapper) wrapper.classList.remove('open');
+    }
+
+    function addActive(items) {
+      if (!items || items.length === 0) return;
+      removeActive(items);
+      if (currentFocus >= items.length) currentFocus = 0;
+      if (currentFocus < 0) currentFocus = items.length - 1;
+      items[currentFocus].classList.add('active');
+      items[currentFocus].scrollIntoView({ block: 'nearest' });
+    }
+
+    function removeActive(items) {
+      for (let i = 0; i < items.length; i++) {
+        items[i].classList.remove('active');
+      }
+    }
+
+    function onInternsLoaded(response) {
+      const searchInput = document.getElementById('internSearch');
+      if (!searchInput) return;
+
+      if (response.success) {
+        internsData = response.data;
+        searchInput.placeholder = "Start typing your name...";
+        searchInput.disabled = false;
+        
+        // Update status pill
+        const pill = document.getElementById('sync-status-pill');
+        if (pill) {
+          pill.style.display = 'inline-block';
+          if (response.cached) {
+            pill.innerText = "⚡ Cache Mode";
+            pill.style.color = "#a855f7"; // purple
+            pill.style.borderColor = "rgba(168, 85, 247, 0.2)";
+            pill.style.background = "rgba(168, 85, 247, 0.05)";
+          } else if (response.isDemo) {
+            pill.innerText = "🧪 Demo Mode";
+            pill.style.color = "#eab308"; // yellow
+            pill.style.borderColor = "rgba(234, 179, 8, 0.2)";
+            pill.style.background = "rgba(234, 179, 8, 0.05)";
+          } else {
+            pill.innerText = "🌐 Live Sheet";
+            pill.style.color = "#10b981"; // green
+            pill.style.borderColor = "rgba(16, 185, 129, 0.2)";
+            pill.style.background = "rgba(16, 185, 129, 0.05)";
+          }
+        }
+      } else {
+        onInternsFailed(response.message);
+      }
+    }
+
+    function onInternsFailed(err) {
+      const searchInput = document.getElementById('internSearch');
+      if (!searchInput) return;
+      
+      console.warn("Failed to load interns, loading mock data: ", err);
+      internsData = [
+        { name: "Aarav Sharma (Demo)", code: "INT-2026-001" },
+        { name: "Isha Patel (Demo)", code: "INT-2026-002" },
+        { name: "Rohan Verma (Demo)", code: "INT-2026-003" }
+      ];
+      searchInput.placeholder = "Demo Mode: Start typing name...";
+      searchInput.disabled = false;
+      
+      // Update status pill
+      const pill = document.getElementById('sync-status-pill');
+      if (pill) {
+        pill.style.display = 'inline-block';
+        pill.innerText = "🧪 Local Demo Mode";
+        pill.style.color = "#eab308"; // yellow
+        pill.style.borderColor = "rgba(234, 179, 8, 0.2)";
+        pill.style.background = "rgba(234, 179, 8, 0.05)";
+      }
+    }
+
+    function setFieldReadOnly(id, isReadOnly) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.readOnly = isReadOnly;
+      if (isReadOnly) {
+        el.style.background = 'rgba(255, 255, 255, 0.02)';
+        el.style.color = 'rgba(255, 255, 255, 0.35)';
+        el.style.cursor = 'not-allowed';
+        el.style.borderColor = 'rgba(255, 255, 255, 0.04)';
+      } else {
+        el.style.background = 'var(--input-bg)';
+        el.style.color = 'white';
+        el.style.cursor = 'text';
+        el.style.borderColor = 'var(--card-border)';
+      }
+    }
+
+    function showScreen(screenId) {
+      document.querySelectorAll('.screen-state').forEach(el => {
+        el.classList.remove('active');
+      });
+      const target = document.getElementById(screenId);
+      if (target) target.classList.add('active');
+    }
+
+    function handleFormSubmit(e) {
+      e.preventDefault();
+      
+      const submitBtn = document.getElementById('submit-btn');
+      const spinner = document.getElementById('btn-spinner');
+      const btnText = document.getElementById('btn-text');
+      
+      submitBtn.disabled = true;
+      spinner.style.display = 'inline-block';
+      btnText.innerText = 'Submitting...';
+
+      const payload = {
+        name: document.getElementById('name').value,
+        internCode: document.getElementById('internCode').value,
+        teamName: document.getElementById('teamName').value,
+        taskStatus: document.getElementById('taskStatus').value,
+        assignedDate: document.getElementById('assignedDate').value,
+        deadline: document.getElementById('deadline').value,
+        taskDescription: document.getElementById('taskDescription').value,
+        passcode: document.getElementById('passcode').value
+      };
+
+      google.script.run
+        .withSuccessHandler(onSuccess)
+        .withFailureHandler(onFailure)
+        .submitAttendance(payload);
+    }
+
+    function onSuccess(response) {
+      const submitBtn = document.getElementById('submit-btn');
+      const spinner = document.getElementById('btn-spinner');
+      const btnText = document.getElementById('btn-text');
+      
+      submitBtn.disabled = false;
+      spinner.style.display = 'none';
+      btnText.innerText = 'Submit Status & Attendance';
+
+      if (response.success) {
+        SafeStorage.setItem('lastCheckinDate', getTodayString());
+        document.getElementById('success-message').innerText = response.message;
+        showScreen('success-screen');
+      } else {
+        document.getElementById('error-message').innerText = response.message;
+        showScreen('error-screen');
+      }
+    }
+
+    function onFailure(error) {
+      const submitBtn = document.getElementById('submit-btn');
+      const spinner = document.getElementById('btn-spinner');
+      const btnText = document.getElementById('btn-text');
+      
+      submitBtn.disabled = false;
+      spinner.style.display = 'none';
+      btnText.innerText = 'Submit Status & Attendance';
+
+      document.getElementById('error-message').innerText = 'Network error occurred: ' + error.toString();
+      showScreen('error-screen');
+    }
+
+    function resetForm() {
+      const lastCheckin = SafeStorage.getItem('lastCheckinDate');
+      const todayStr = getTodayString();
+      if (lastCheckin === todayStr) {
+        alert("You have already checked in today! Multiple responses are blocked.");
+        return;
+      }
+      
+      document.getElementById('attendance-form').reset();
+      const today = new Date().toISOString().split('T')[0];
+      document.getElementById('assignedDate').value = today;
+      document.getElementById('deadline').value = today;
+      
+      document.getElementById('internSearch').value = '';
+      document.getElementById('internSearch').placeholder = "Start typing your name...";
+      
+      setFieldReadOnly('name', true);
+      setFieldReadOnly('internCode', true);
+      document.getElementById('name').placeholder = 'Auto-populated';
+      document.getElementById('internCode').placeholder = 'Auto-populated';
+      
+      showScreen('form-screen');
+    }
+
+    function backToForm() {
+      showScreen('form-screen');
+    }
+  </script>
+</body>
+</html>
